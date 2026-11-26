@@ -2,7 +2,7 @@
 
 Aplicación web SPA del sistema **Gestor de Solicitudes** para **Pública S.A.**, desarrollada con **React 19**, **Vite 8**, **TypeScript** y **Bootstrap 5**.
 
-> **Estado actual:** Esqueleto base inicializado. La estructura de carpetas, configuración de compilación y páginas vacías están listas para comenzar el desarrollo modular por funcionalidades.
+> **Estado actual:** Plantilla global del sitio (**USR3**) implementada (Sidebar colapsable, Topbar, navegación base y modal de mensajes reutilizable), con los módulos de negocio vacíos listos para desarrollar las siguientes Historias de Usuario.
 
 ---
 
@@ -68,11 +68,13 @@ sitios_frontend/
 ├── tsconfig.node.json
 ├── vite.config.ts
 └── src/
-    ├── assets/                     # Recursos estáticos (imágenes, fuentes, logos)
+    ├── assets/                     # Recursos estáticos (logo.png, avatar-default.png)
     ├── components/                 # Componentes UI reutilizables
+    │   ├── common/                 # Modal global de mensajes (MessageModal.tsx)
+    │   └── layout/                 # Componentes granulares de Sidebar, Topbar y navegación
     ├── context/                    # Contextos de React (ej. autenticación)
-    ├── hooks/                      # Custom hooks
-    ├── layouts/                    # Plantillas de diseño (Navbar, Sidebar, AuthLayout)
+    ├── hooks/                      # Custom hooks (useSidebar.ts)
+    ├── layouts/                    # Plantillas de diseño (MainLayout.tsx)
     ├── pages/                      # Vistas organizadas por módulo
     │   ├── Estados/
     │   │   ├── Create.jsx
@@ -110,10 +112,10 @@ sitios_frontend/
     │       ├── Edit.jsx
     │       └── Index.jsx
     ├── services/                   # Cliente Axios y servicios de consumo API
-    ├── styles/                     # Hojas de estilo globales y personalizadas
+    ├── styles/                     # Hojas de estilo globales (layout.css)
     ├── utils/                      # Utilidades, formateadores y helpers
-    ├── App.tsx                     # Componente raíz (en blanco en la etapa inicial)
-    ├── main.tsx                    # Punto de entrada (carga Bootstrap 5 y Bootstrap Icons)
+    ├── App.tsx                     # Enrutamiento base con MainLayout y rutas vacías de módulos
+    ├── main.tsx                    # Punto de entrada (Bootstrap 5, Bootstrap Icons y layout.css)
     └── vite-env.d.ts               # Definiciones de tipos de Vite
 ```
 

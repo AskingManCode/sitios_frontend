@@ -1,6 +1,9 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { NotificationProvider } from './context/NotificationContext';
 import { MainLayout } from './layouts/MainLayout';
+import UsuariosIndex from './pages/Usuarios/Index';
+import UsuariosCreate from './pages/Usuarios/Create';
+import UsuariosEdit from './pages/Usuarios/Edit';
 
 export default function App() {
   return (
@@ -34,9 +37,9 @@ export default function App() {
             <Route path="/estados/editar/:id" element={null} />
 
             {/* Usuarios */}
-            <Route path="/usuarios" element={null} />
-            <Route path="/usuarios/crear" element={null} />
-            <Route path="/usuarios/editar/:id" element={null} />
+            <Route path="/usuarios" element={<UsuariosIndex />} />
+            <Route path="/usuarios/crear" element={<UsuariosCreate />} />
+            <Route path="/usuarios/editar/:id" element={<UsuariosEdit />} />
           </Route>
 
           <Route path="*" element={<Navigate to="/" replace />} />

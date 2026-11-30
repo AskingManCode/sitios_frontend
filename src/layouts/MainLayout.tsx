@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
-import { Outlet, useLocation } from 'react-router-dom';
+import { Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import avatarDefaultImg from '../assets/avatar-default.png';
 import logoImg from '../assets/logo.png';
 import { Sidebar } from '../components/layout/Sidebar';
@@ -13,6 +14,8 @@ import { useSidebar } from '../hooks/useSidebar';
 
 export function MainLayout() {
   const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const { usuario, logout } = useAuth();
   const openButtonRef = useRef<HTMLButtonElement | null>(null);
   const {
     isCollapsed,
@@ -29,7 +32,8 @@ export function MainLayout() {
   }, [pathname]);
 
   const handleLogout = () => {
-    // Botón de cierre de sesión preservado de USR3; se conectará con AuthContext/API en USR1.
+    logout();
+    navigate('/login', { replace: true });
   };
 
   return (
@@ -48,7 +52,7 @@ export function MainLayout() {
 
       <div id="page-content-wrapper">
         <Topbar
-          userName="Usuario"
+          userName={usuario?.nombreCompleto || usuario?.nombreUsuario || 'Usuario'}
           avatarSrc={avatarDefaultImg}
           isMobileOpen={isMobileOpen}
           openButtonRef={openButtonRef}

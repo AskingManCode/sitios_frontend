@@ -5,6 +5,7 @@ import avatarDefaultImg from '../assets/avatar-default.png';
 import logoImg from '../assets/logo.png';
 import { Sidebar } from '../components/layout/Sidebar';
 import { Topbar } from '../components/layout/Topbar';
+import { Footer } from '../components/layout/Footer';
 import {
   BRAND_NAME,
   SIDEBAR_NAVIGATION,
@@ -66,11 +67,13 @@ export function MainLayout() {
           className={
             isWelcomeRoute
               ? 'flex-grow-1 d-flex flex-column p-0'
-              : 'container-fluid px-4 py-4'
+              : 'flex-grow-1 container-fluid px-4 py-4'
           }
         >
           <Outlet />
         </main>
+
+        <Footer brandName={BRAND_NAME} />
       </div>
     </div>
   );

@@ -278,6 +278,12 @@ body {
   flex-shrink: 0;
 }
 
+/* ========== FOOTER ========== */
+.app-footer {
+  flex-shrink: 0;
+  font-size: 0.85rem;
+}
+
 /* ========== ACCESIBILIDAD ========== */
 @media (prefers-reduced-motion: reduce) {
   #sidebar-wrapper,

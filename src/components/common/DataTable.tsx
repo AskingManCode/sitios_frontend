@@ -12,6 +12,7 @@ interface DataTableProps<T> {
   columns: DataTableColumn<T>[];
   data: T[];
   rowKey: (row: T) => Key;
+  fixedRows?: number;
   loading?: boolean;
   emptyMessage?: string;
   loadingMessage?: string;
@@ -19,19 +20,29 @@ interface DataTableProps<T> {
   responsiveClassName?: string;
 }
 
+const DEFAULT_ROW_HEIGHT_PX = 49;
+
 /**
- * Tabla genérica con encabezado oscuro, filas rayadas, estado de carga y mensaje vacío.
+ * Tabla genérica con encabezado oscuro, filas fijas para evitar saltos de altura,
+ * estado de carga y mensaje vacío.
  */
 export function DataTable<T>({
   columns,
   data,
   rowKey,
+  fixedRows = 10,
   loading = false,
   emptyMessage = 'No hay registros.',
   loadingMessage = 'Cargando...',
   tableClassName = '',
   responsiveClassName = 'crud-table-responsive',
 }: DataTableProps<T>) {
+  const emptyFillerCount =
+    !loading && data.length > 0 && fixedRows > data.length ? fixedRows - data.length : 0;
+
+  const estadoHeightStyle =
+    fixedRows > 0 ? { height: `${fixedRows * DEFAULT_ROW_HEIGHT_PX}px` } : undefined;
+
   return (
     <div className={`table-responsive ${responsiveClassName}`.trim()}>
       <table
@@ -49,7 +60,11 @@ export function DataTable<T>({
         <tbody>
           {loading ? (
             <tr>
-              <td colSpan={columns.length} className="text-center py-4 text-muted">
+              <td
+                colSpan={columns.length}
+                className="text-center text-muted"
+                style={estadoHeightStyle}
+              >
                 <span
                   className="spinner-border spinner-border-sm me-2"
                   role="status"
@@ -60,20 +75,35 @@ export function DataTable<T>({
             </tr>
           ) : data.length === 0 ? (
             <tr>
-              <td colSpan={columns.length} className="text-center py-4 text-muted">
+              <td
+                colSpan={columns.length}
+                className="text-center text-muted"
+                style={estadoHeightStyle}
+              >
                 {emptyMessage}
               </td>
             </tr>
           ) : (
-            data.map((row) => (
-              <tr key={rowKey(row)}>
-                {columns.map((col) => (
-                  <td key={col.key} className={col.cellClassName}>
-                    {col.render(row)}
-                  </td>
-                ))}
-              </tr>
-            ))
+            <>
+              {data.map((row) => (
+                <tr key={rowKey(row)}>
+                  {columns.map((col) => (
+                    <td key={col.key} className={col.cellClassName}>
+                      {col.render(row)}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+              {Array.from({ length: emptyFillerCount }, (_, index) => (
+                <tr
+                  key={`empty-row-${index}`}
+                  className="crud-table-empty-row"
+                  aria-hidden="true"
+                >
+                  <td colSpan={columns.length}>&nbsp;</td>
+                </tr>
+              ))}
+            </>
           )}
         </tbody>
       </table>

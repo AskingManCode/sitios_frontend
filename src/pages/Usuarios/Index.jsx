@@ -47,6 +47,7 @@ export default function UsuariosIndex() {
   const [estados, setEstados] = useState([]);
   const [paginaActual, setPaginaActual] = useState(1);
   const [totalPaginas, setTotalPaginas] = useState(1);
+  const [totalRegistros, setTotalRegistros] = useState(0);
   const [cargando, setCargando] = useState(true);
   const [cambiandoEstadoId, setCambiandoEstadoId] = useState(null);
   const [usuarioEliminar, setUsuarioEliminar] = useState(null);
@@ -85,6 +86,7 @@ export default function UsuariosIndex() {
         const res = await listarUsuarios({ pagina, limite: REGISTROS_POR_PAGINA });
         setUsuarios(res.items ?? []);
         setTotalPaginas(Math.max(1, res.totalPaginas ?? 1));
+        setTotalRegistros(res.total ?? 0);
       } catch (error) {
         showMessage(getApiErrorMessage(error, 'No se pudo cargar la lista de usuarios.'), 'Error');
       } finally {
@@ -255,6 +257,8 @@ export default function UsuariosIndex() {
       <PaginationBar
         paginaActual={paginaActual}
         totalPaginas={totalPaginas}
+        totalRegistros={totalRegistros}
+        limite={REGISTROS_POR_PAGINA}
         onPageChange={setPaginaActual}
         ariaLabel="Paginación de usuarios"
       />

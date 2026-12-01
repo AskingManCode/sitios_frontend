@@ -61,6 +61,12 @@
 }
 
 /* Tabla */
+.crud-table,
+.usuarios-table {
+  table-layout: fixed;
+  width: 100%;
+}
+
 .crud-table thead,
 .usuarios-table thead {
   background-color: #343a40;
@@ -78,6 +84,27 @@
   font-size: 0.85rem;
   text-transform: uppercase;
   letter-spacing: 0.3px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.crud-table tbody td:not(:last-child) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.crud-table tbody td:last-child {
+  overflow: visible;
+}
+
+.crud-table tbody tr {
+  height: 49px;
+}
+
+.crud-table tbody tr.crud-table-empty-row {
+  pointer-events: none;
 }
 
 /* Paginación */
@@ -94,6 +121,14 @@
   background-color: var(--publica-primary);
   border-color: var(--publica-primary);
   color: white;
+}
+
+.crud-pagination .page-item.disabled .page-link,
+.usuarios-pagination .page-item.disabled .page-link {
+  color: #adb5bd;
+  background-color: #f8f9fc;
+  border-color: #dee2e6;
+  pointer-events: none;
 }
 
 .crud-pagination .page-link:hover,

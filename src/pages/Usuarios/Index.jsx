@@ -1,11 +1,26 @@
-import { useMemo, useState } from 'react';
-import { Button, Dropdown, Modal } from 'react-bootstrap';
-import { Link } from 'react-router-dom';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import {
+  ActionIconButton,
+  ConfirmDeleteModal,
+  DataTable,
+  PageHeaderCard,
+  PaginationBar,
+  SectionCard,
+  StatusBadge,
+  StatusDropdown,
+} from '../../components/common';
 import { useNotification } from '../../context/NotificationContext';
-import { ESTADOS_USUARIO_MOCK, USUARIOS_MOCK } from './usuariosMock';
+import { listarEstadosUsuario } from '../../services/catalogosService';
+import {
+  cambiarEstadoUsuario,
+  eliminarUsuario,
+  listarUsuarios,
+} from '../../services/usuariosService';
+import { getApiErrorMessage, getApiErrorStatus } from '../../utils/apiError';
 import '../../styles/usuarios.css';
 
-const REGISTROS_POR_PAGINA = 5;
+const REGISTROS_POR_PAGINA = 10;
 
 const ESTADO_BADGE_MAP = {
   ACTIVO: { badgeClass: 'text-bg-success', iconClass: 'bi-check-circle-fill' },
@@ -25,293 +40,233 @@ function getEstadoVisual(codigoEstado) {
 
 export default function UsuariosIndex() {
   const { showMessage } = useNotification();
+  const location = useLocation();
+  const navigate = useNavigate();
 
-  // TODO: Cargar usuarios y estados desde el API (/api/v1/usuarios y /api/v1/catalogos/estados-usuario)
-  const [usuarios, setUsuarios] = useState(USUARIOS_MOCK);
+  const [usuarios, setUsuarios] = useState([]);
+  const [estados, setEstados] = useState([]);
   const [paginaActual, setPaginaActual] = useState(1);
+  const [totalPaginas, setTotalPaginas] = useState(1);
+  const [cargando, setCargando] = useState(true);
+  const [cambiandoEstadoId, setCambiandoEstadoId] = useState(null);
   const [usuarioEliminar, setUsuarioEliminar] = useState(null);
+  const [eliminando, setEliminando] = useState(false);
 
-  const totalPaginas = Math.max(1, Math.ceil(usuarios.length / REGISTROS_POR_PAGINA));
-  const paginaSegura = Math.min(paginaActual, totalPaginas);
-
-  const usuariosPaginados = useMemo(() => {
-    const inicio = (paginaSegura - 1) * REGISTROS_POR_PAGINA;
-    return usuarios.slice(inicio, inicio + REGISTROS_POR_PAGINA);
-  }, [usuarios, paginaSegura]);
-
-  const paginasVisibles = useMemo(() => {
-    const inicio = Math.max(1, paginaSegura - 2);
-    const fin = Math.min(totalPaginas, paginaSegura + 2);
-    const rango = [];
-    for (let i = inicio; i <= fin; i++) {
-      rango.push(i);
+  // Mostrar notificación enviada tras crear/editar y limpiar location.state
+  useEffect(() => {
+    const notification = location.state?.notification;
+    if (notification?.message) {
+      showMessage(notification.message, notification.title ?? 'Mensaje');
+      navigate(location.pathname, { replace: true, state: null });
     }
-    return rango;
-  }, [paginaSegura, totalPaginas]);
+  }, [location.pathname, location.state, navigate, showMessage]);
 
-  const handleCambiarEstado = (usuario, nuevoEstado) => {
-    // TODO: Conectar con PATCH /api/v1/usuarios/:id/estado
-    setUsuarios((prev) =>
-      prev.map((item) =>
-        item.idUsuario === usuario.idUsuario
-          ? {
-              ...item,
-              codigoEstado: nuevoEstado.codigoEstado,
-              estado: nuevoEstado.nombre,
-            }
-          : item,
-      ),
-    );
-    showMessage(
-      `El estado del usuario "${usuario.nombreUsuario}" cambió a "${nuevoEstado.nombre}" (vista previa sin API).`,
-      'Estado actualizado',
-    );
-  };
+  // Cargar catálogo de estados una sola vez
+  useEffect(() => {
+    let cancelled = false;
+    listarEstadosUsuario()
+      .then((data) => {
+        if (!cancelled) setEstados(data);
+      })
+      .catch((error) => {
+        if (!cancelled) {
+          showMessage(getApiErrorMessage(error, 'No se pudieron cargar los estados de usuario.'), 'Error');
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [showMessage]);
 
-  const handleConfirmarEliminar = () => {
-    if (!usuarioEliminar) return;
+  const cargarUsuarios = useCallback(
+    async (pagina) => {
+      setCargando(true);
+      try {
+        const res = await listarUsuarios({ pagina, limite: REGISTROS_POR_PAGINA });
+        setUsuarios(res.items ?? []);
+        setTotalPaginas(Math.max(1, res.totalPaginas ?? 1));
+      } catch (error) {
+        showMessage(getApiErrorMessage(error, 'No se pudo cargar la lista de usuarios.'), 'Error');
+      } finally {
+        setCargando(false);
+      }
+    },
+    [showMessage],
+  );
 
-    // TODO: Conectar con DELETE /api/v1/usuarios/:id
+  useEffect(() => {
+    cargarUsuarios(paginaActual);
+  }, [cargarUsuarios, paginaActual]);
+
+  const mapaEstados = useMemo(() => {
+    const mapa = new Map();
+    for (const est of estados) {
+      mapa.set(String(est.codigoEstado).toUpperCase(), est.nombre);
+    }
+    return mapa;
+  }, [estados]);
+
+  const opcionesEstado = useMemo(
+    () =>
+      estados.map((est) => ({
+        value: est.codigoEstado,
+        label: est.nombre,
+        badgeClass: getEstadoVisual(est.codigoEstado).badgeClass,
+      })),
+    [estados],
+  );
+
+  const handleCambiarEstado = useCallback(
+    async (usuario, opcion) => {
+      setCambiandoEstadoId(usuario.idUsuario);
+      try {
+        await cambiarEstadoUsuario(usuario.idUsuario, opcion.value);
+        await cargarUsuarios(paginaActual);
+        showMessage('Estado actualizado correctamente.', 'Ok');
+      } catch (error) {
+        showMessage(getApiErrorMessage(error, 'No se pudo actualizar el estado del usuario.'), 'Error');
+      } finally {
+        setCambiandoEstadoId(null);
+      }
+    },
+    [cargarUsuarios, paginaActual, showMessage],
+  );
+
+  const handleConfirmarEliminar = async () => {
+    if (!usuarioEliminar || eliminando) return;
     const eliminado = usuarioEliminar;
-    setUsuarios((prev) =>
-      prev.filter((item) => item.idUsuario !== eliminado.idUsuario),
-    );
-    setUsuarioEliminar(null);
-    showMessage(
-      `El usuario "${eliminado.nombreUsuario}" fue eliminado de la vista previa (sin API).`,
-      'Usuario eliminado',
-    );
+
+    setEliminando(true);
+    try {
+      await eliminarUsuario(eliminado.idUsuario);
+      setUsuarioEliminar(null);
+      showMessage('Usuario eliminado correctamente.', 'Ok');
+
+      if (usuarios.length === 1 && paginaActual > 1) {
+        setPaginaActual((prev) => Math.max(1, prev - 1));
+      } else {
+        await cargarUsuarios(paginaActual);
+      }
+    } catch (error) {
+      setUsuarioEliminar(null);
+      const status = getApiErrorStatus(error);
+      const titulo = status === 409 ? 'Advertencia' : 'Error';
+      showMessage(getApiErrorMessage(error, 'No se pudo eliminar el usuario.'), titulo);
+    } finally {
+      setEliminando(false);
+    }
   };
+
+  const columnas = useMemo(
+    () => [
+      {
+        key: 'idUsuario',
+        header: 'ID',
+        headerClassName: 'ps-4 col-id',
+        cellClassName: 'ps-4',
+        render: (usuario) => usuario.idUsuario,
+      },
+      {
+        key: 'nombreUsuario',
+        header: 'Nombre de usuario',
+        render: (usuario) => usuario.nombreUsuario,
+      },
+      {
+        key: 'nombreCompleto',
+        header: 'Nombre completo',
+        render: (usuario) => usuario.nombreCompleto,
+      },
+      {
+        key: 'correo',
+        header: 'Correo',
+        headerClassName: 'd-none d-md-table-cell',
+        cellClassName: 'd-none d-md-table-cell',
+        render: (usuario) => usuario.correo,
+      },
+      {
+        key: 'estado',
+        header: 'Estado',
+        headerClassName: 'col-estado',
+        render: (usuario) => {
+          const clave = String(usuario.codigoEstado ?? '').toUpperCase();
+          const { badgeClass, iconClass } = getEstadoVisual(clave);
+          const nombreEstado =
+            usuario.estado?.nombre ?? mapaEstados.get(clave) ?? usuario.codigoEstado;
+
+          return <StatusBadge label={nombreEstado} badgeClass={badgeClass} iconClass={iconClass} />;
+        },
+      },
+      {
+        key: 'acciones',
+        header: 'Acciones',
+        headerClassName: 'text-end pe-4 col-acciones',
+        cellClassName: 'text-end pe-4',
+        render: (usuario) => (
+          <div className="d-inline-flex gap-2">
+            <StatusDropdown
+              id={`dropdown-estado-${usuario.idUsuario}`}
+              ariaLabel={`Cambiar estado de ${usuario.nombreUsuario}`}
+              currentValue={usuario.codigoEstado}
+              options={opcionesEstado}
+              disabled={cambiandoEstadoId === usuario.idUsuario}
+              onSelect={(opcion) => handleCambiarEstado(usuario, opcion)}
+            />
+
+            <ActionIconButton
+              to={`/usuarios/editar/${usuario.idUsuario}`}
+              iconClass="bi-pencil-fill"
+              title="Editar"
+              ariaLabel={`Editar ${usuario.nombreUsuario}`}
+            />
+
+            <ActionIconButton
+              iconClass="bi-trash-fill"
+              title="Eliminar"
+              ariaLabel={`Eliminar ${usuario.nombreUsuario}`}
+              onClick={() => setUsuarioEliminar(usuario)}
+            />
+          </div>
+        ),
+      },
+    ],
+    [cambiandoEstadoId, handleCambiarEstado, mapaEstados, opcionesEstado],
+  );
 
   return (
     <>
-      {/* Bloque superior con borde azul */}
-      <div className="card border-0 shadow-sm mb-4 usuarios-header-card">
-        <div className="card-body py-3">
-          <h1 className="h5 fw-bold mb-3">Mantenimiento de Usuarios</h1>
+      <PageHeaderCard
+        title="Mantenimiento de Usuarios"
+        createTo="/usuarios/crear"
+        createLabel="Nuevo Usuario"
+      />
 
-          <Link to="/usuarios/crear" className="btn btn-sm btn-nuevo">
-            <i className="bi bi-file-earmark me-1" aria-hidden="true" />
-            Nuevo Usuario
-          </Link>
-        </div>
-      </div>
+      <SectionCard title="Información" headerVariant="card-header" bodyClassName="p-0">
+        <DataTable
+          columns={columnas}
+          data={usuarios}
+          rowKey={(usuario) => usuario.idUsuario}
+          loading={cargando}
+          loadingMessage="Cargando usuarios..."
+          emptyMessage="No hay usuarios registrados."
+          tableClassName="usuarios-table"
+        />
+      </SectionCard>
 
-      {/* Card de Información */}
-      <div className="card shadow-sm border-0">
-        <div className="card-header bg-white py-3">
-          <h5 className="h5 fw-bold mb-0 usuarios-section-title">Información</h5>
-        </div>
+      <PaginationBar
+        paginaActual={paginaActual}
+        totalPaginas={totalPaginas}
+        onPageChange={setPaginaActual}
+        ariaLabel="Paginación de usuarios"
+      />
 
-        <div className="card-body p-0">
-          <div className="table-responsive usuarios-table-responsive">
-            <table className="table table-striped table-hover align-middle mb-0 usuarios-table">
-              <thead className="table-dark">
-                <tr>
-                  <th scope="col" className="ps-4 col-id">
-                    ID
-                  </th>
-                  <th scope="col">Nombre de usuario</th>
-                  <th scope="col">Nombre completo</th>
-                  <th scope="col" className="d-none d-md-table-cell">
-                    Correo
-                  </th>
-                  <th scope="col" className="col-estado">
-                    Estado
-                  </th>
-                  <th scope="col" className="text-end pe-4 col-acciones">
-                    Acciones
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {usuariosPaginados.length === 0 ? (
-                  <tr>
-                    <td colSpan={6} className="text-center py-4 text-muted">
-                      No hay usuarios registrados.
-                    </td>
-                  </tr>
-                ) : (
-                  usuariosPaginados.map((usuario) => {
-                    const { badgeClass, iconClass } = getEstadoVisual(
-                      usuario.codigoEstado || usuario.estado,
-                    );
-
-                    return (
-                      <tr key={usuario.idUsuario}>
-                        <td className="ps-4">{usuario.idUsuario}</td>
-                        <td>{usuario.nombreUsuario}</td>
-                        <td>{usuario.nombreCompleto}</td>
-                        <td className="d-none d-md-table-cell">{usuario.correo}</td>
-                        <td>
-                          <span className={`badge rounded-pill ${badgeClass}`}>
-                            <i className={`bi ${iconClass} me-1`} aria-hidden="true" />
-                            {usuario.estado}
-                          </span>
-                        </td>
-                        <td className="text-end pe-4">
-                          <div className="d-inline-flex gap-2">
-                            {/* Cambiar estado */}
-                            <Dropdown align="end">
-                              <Dropdown.Toggle
-                                bsPrefix="btn"
-                                className="btn btn-sm rounded-circle btn-accion dropdown-toggle"
-                                id={`dropdown-estado-${usuario.idUsuario}`}
-                                title="Cambiar estado"
-                                aria-label={`Cambiar estado de ${usuario.nombreUsuario}`}
-                              >
-                                <i
-                                  className="bi bi-arrow-left-right"
-                                  aria-hidden="true"
-                                />
-                              </Dropdown.Toggle>
-
-                              <Dropdown.Menu className="shadow-sm usuarios-dropdown-menu">
-                                {ESTADOS_USUARIO_MOCK.map((estado) => {
-                                  const estadoVisual = getEstadoVisual(estado.codigoEstado);
-                                  const isActive =
-                                    estado.codigoEstado.toUpperCase() ===
-                                    String(usuario.codigoEstado).toUpperCase();
-
-                                  return (
-                                    <Dropdown.Item
-                                      key={estado.codigoEstado}
-                                      as="button"
-                                      type="button"
-                                      className={isActive ? 'active-state' : ''}
-                                      disabled={isActive}
-                                      aria-current={isActive ? 'true' : undefined}
-                                      onClick={() => handleCambiarEstado(usuario, estado)}
-                                    >
-                                      <span
-                                        className={`badge rounded-pill ${estadoVisual.badgeClass} me-2`}
-                                      >
-                                        &nbsp;
-                                      </span>
-                                      {estado.nombre}
-                                      {isActive && (
-                                        <i
-                                          className="bi bi-check-lg ms-auto"
-                                          aria-hidden="true"
-                                        />
-                                      )}
-                                    </Dropdown.Item>
-                                  );
-                                })}
-                              </Dropdown.Menu>
-                            </Dropdown>
-
-                            {/* Editar */}
-                            <Link
-                              to={`/usuarios/editar/${usuario.idUsuario}`}
-                              className="btn btn-sm rounded-circle btn-accion"
-                              aria-label={`Editar ${usuario.nombreUsuario}`}
-                              title="Editar"
-                            >
-                              <i className="bi bi-pencil-fill" aria-hidden="true" />
-                            </Link>
-
-                            {/* Eliminar */}
-                            <button
-                              type="button"
-                              className="btn btn-sm rounded-circle btn-accion"
-                              aria-label={`Eliminar ${usuario.nombreUsuario}`}
-                              title="Eliminar"
-                              onClick={() => setUsuarioEliminar(usuario)}
-                            >
-                              <i className="bi bi-trash-fill" aria-hidden="true" />
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-      {/* Paginación compacta */}
-      {totalPaginas > 1 && (
-        <nav aria-label="Paginación de usuarios" className="mt-3">
-          <ul className="pagination pagination-sm justify-content-end mb-0 usuarios-pagination">
-            <li className={`page-item ${paginaSegura === 1 ? 'disabled' : ''}`}>
-              <button
-                type="button"
-                className="page-link"
-                aria-label="Anterior"
-                disabled={paginaSegura === 1}
-                onClick={() => setPaginaActual((prev) => Math.max(1, prev - 1))}
-              >
-                <i className="bi bi-chevron-left" aria-hidden="true" />
-              </button>
-            </li>
-
-            {paginasVisibles.map((numeroPagina) => (
-              <li
-                key={numeroPagina}
-                className={`page-item ${numeroPagina === paginaSegura ? 'active' : ''}`}
-              >
-                <button
-                  type="button"
-                  className="page-link"
-                  onClick={() => setPaginaActual(numeroPagina)}
-                >
-                  {numeroPagina}
-                </button>
-              </li>
-            ))}
-
-            <li
-              className={`page-item ${paginaSegura === totalPaginas ? 'disabled' : ''}`}
-            >
-              <button
-                type="button"
-                className="page-link"
-                aria-label="Siguiente"
-                disabled={paginaSegura === totalPaginas}
-                onClick={() =>
-                  setPaginaActual((prev) => Math.min(totalPaginas, prev + 1))
-                }
-              >
-                <i className="bi bi-chevron-right" aria-hidden="true" />
-              </button>
-            </li>
-          </ul>
-        </nav>
-      )}
-
-      {/* Modal Confirmar Eliminación (encabezado neutro acorde a la paleta) */}
-      <Modal
+      <ConfirmDeleteModal
         show={Boolean(usuarioEliminar)}
-        onHide={() => setUsuarioEliminar(null)}
-        centered
-        aria-labelledby="modalEliminarLabel"
-      >
-        <Modal.Header closeButton>
-          <Modal.Title as="h5" id="modalEliminarLabel" className="text-dark fw-semibold">
-            <i className="bi bi-exclamation-triangle me-2" aria-hidden="true" />
-            Confirmar Eliminación
-          </Modal.Title>
-        </Modal.Header>
-        <Modal.Body>
-          <p className="mb-2">¿Está seguro que desea eliminar al usuario?</p>
-          <p className="fw-bold mb-0">{usuarioEliminar?.nombreUsuario}</p>
-          <small className="text-muted">Esta acción no se puede deshacer.</small>
-        </Modal.Body>
-        <Modal.Footer>
-          <Button variant="secondary" onClick={() => setUsuarioEliminar(null)}>
-            <i className="bi bi-x-lg me-1" aria-hidden="true" />
-            Cancelar
-          </Button>
-          <Button variant="danger" onClick={handleConfirmarEliminar}>
-            <i className="bi bi-trash-fill me-1" aria-hidden="true" />
-            Eliminar
-          </Button>
-        </Modal.Footer>
-      </Modal>
+        message="¿Está seguro que desea eliminar al usuario?"
+        itemLabel={usuarioEliminar?.nombreUsuario}
+        loading={eliminando}
+        onCancel={() => setUsuarioEliminar(null)}
+        onConfirm={handleConfirmarEliminar}
+      />
     </>
   );
 }

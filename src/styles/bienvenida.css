@@ -1,0 +1,138 @@
+/* Estilos limpios a pantalla completa del área útil para la página de bienvenida (HU USR2) */
+.welcome-view {
+  position: relative;
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2rem 1.5rem;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 45%, rgba(78, 115, 223, 0.1) 0%, rgba(78, 115, 223, 0.03) 40%, transparent 72%),
+    radial-gradient(rgba(78, 115, 223, 0.14) 1px, transparent 1px);
+  background-size: 100% 100%, 24px 24px;
+}
+
+/* Aros geométricos sutiles de profundidad detrás del contenido */
+.welcome-backdrop {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(460px, 82vw);
+  height: min(460px, 82vw);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 1px solid rgba(78, 115, 223, 0.1);
+  pointer-events: none;
+}
+
+.welcome-backdrop::before {
+  content: '';
+  position: absolute;
+  inset: 42px;
+  border-radius: 50%;
+  border: 1px dashed rgba(78, 115, 223, 0.14);
+}
+
+.welcome-content {
+  position: relative;
+  z-index: 1;
+  max-width: 720px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: welcomeFadeUp 0.45s ease-out both;
+}
+
+/* Halo elegante alrededor del logo */
+.welcome-logo-halo {
+  width: 136px;
+  height: 136px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle, rgba(78, 115, 223, 0.14) 0%, rgba(78, 115, 223, 0.04) 70%);
+  border: 1px solid rgba(78, 115, 223, 0.18);
+  box-shadow: 0 12px 32px rgba(78, 115, 223, 0.12);
+  margin-bottom: 2rem;
+}
+
+.welcome-logo {
+  width: 108px;
+  height: 108px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #ffffff;
+  padding: 5px;
+  border: 3px solid #4e73df;
+  box-shadow: 0 4px 14px rgba(46, 89, 217, 0.18);
+}
+
+.welcome-heading {
+  margin: 0;
+  line-height: 1.25;
+}
+
+.welcome-greeting {
+  display: block;
+  font-size: clamp(1.25rem, 2.2vw, 1.65rem);
+  font-weight: 500;
+  color: #5a5c69;
+  letter-spacing: 0.02em;
+  margin-bottom: 0.35rem;
+}
+
+.welcome-user-name {
+  display: block;
+  font-size: clamp(2.1rem, 4.5vw, 3.2rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  background: linear-gradient(135deg, #2e59d9 0%, #4e73df 60%, #6f8ef0 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Ornamento divisor inferior */
+.welcome-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  margin-top: 1.75rem;
+}
+
+.welcome-divider-line {
+  width: 48px;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, rgba(78, 115, 223, 0.55), transparent);
+}
+
+.welcome-divider-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  transform: rotate(45deg);
+  background-color: #4e73df;
+}
+
+@keyframes welcomeFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .welcome-content {
+    animation: none;
+  }
+}

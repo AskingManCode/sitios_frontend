@@ -12,3 +12,4 @@ export { PasswordInput } from './PasswordInput';
 export { SectionCard } from './SectionCard';
 export { StatusBadge } from './StatusBadge';
 export { StatusDropdown, type StatusDropdownOption } from './StatusDropdown';
+export { WelcomeView } from './WelcomeView';

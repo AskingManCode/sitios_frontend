@@ -36,6 +36,8 @@ export function MainLayout() {
     navigate('/login', { replace: true });
   };
 
+  const isWelcomeRoute = pathname === '/' || pathname === '';
+
   return (
     <div className="d-flex" id="wrapper">
       <Sidebar
@@ -50,7 +52,7 @@ export function MainLayout() {
         onCloseMobile={closeMobile}
       />
 
-      <div id="page-content-wrapper">
+      <div id="page-content-wrapper" className="d-flex flex-column">
         <Topbar
           userName={usuario?.nombreCompleto || usuario?.nombreUsuario || 'Usuario'}
           avatarSrc={avatarDefaultImg}
@@ -60,7 +62,13 @@ export function MainLayout() {
           onLogout={handleLogout}
         />
 
-        <main className="container-fluid px-4 py-4">
+        <main
+          className={
+            isWelcomeRoute
+              ? 'flex-grow-1 d-flex flex-column p-0'
+              : 'container-fluid px-4 py-4'
+          }
+        >
           <Outlet />
         </main>
       </div>

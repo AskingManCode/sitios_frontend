@@ -84,6 +84,8 @@
   font-size: 0.85rem;
   text-transform: uppercase;
   letter-spacing: 0.3px;
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

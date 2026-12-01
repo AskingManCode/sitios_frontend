@@ -1,12 +1,46 @@
 /* Estilos específicos de columnas de la tabla de Usuarios */
 .usuarios-table .col-id {
-  width: 70px;
+  width: 10%;
+}
+
+.usuarios-table .col-username {
+  width: 22%;
+}
+
+.usuarios-table .col-fullname {
+  width: 26%;
 }
 
 .usuarios-table .col-estado {
-  width: 140px;
+  width: 20%;
 }
 
 .usuarios-table .col-acciones {
-  width: 160px;
+  width: 22%;
+}
+
+@media (min-width: 768px) {
+  .usuarios-table .col-id {
+    width: 8%;
+  }
+
+  .usuarios-table .col-username {
+    width: 18%;
+  }
+
+  .usuarios-table .col-fullname {
+    width: 21%;
+  }
+
+  .usuarios-table .col-email {
+    width: 21%;
+  }
+
+  .usuarios-table .col-estado {
+    width: 15%;
+  }
+
+  .usuarios-table .col-acciones {
+    width: 17%;
+  }
 }

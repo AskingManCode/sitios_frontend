@@ -164,31 +164,36 @@ export default function UsuariosIndex() {
       {
         key: 'idUsuario',
         header: 'ID',
-        headerClassName: 'ps-4 col-id',
-        cellClassName: 'ps-4',
+        headerClassName: 'text-center col-id',
+        cellClassName: 'text-center',
         render: (usuario) => usuario.idUsuario,
       },
       {
         key: 'nombreUsuario',
         header: 'Nombre de usuario',
+        headerClassName: 'text-center col-username',
+        cellClassName: 'text-center',
         render: (usuario) => usuario.nombreUsuario,
       },
       {
         key: 'nombreCompleto',
         header: 'Nombre completo',
+        headerClassName: 'text-center col-fullname',
+        cellClassName: 'text-center',
         render: (usuario) => usuario.nombreCompleto,
       },
       {
         key: 'correo',
         header: 'Correo',
-        headerClassName: 'd-none d-md-table-cell',
-        cellClassName: 'd-none d-md-table-cell',
+        headerClassName: 'd-none d-md-table-cell text-center col-email',
+        cellClassName: 'd-none d-md-table-cell text-center',
         render: (usuario) => usuario.correo,
       },
       {
         key: 'estado',
         header: 'Estado',
-        headerClassName: 'col-estado',
+        headerClassName: 'text-center col-estado',
+        cellClassName: 'text-center',
         render: (usuario) => {
           const clave = String(usuario.codigoEstado ?? '').toUpperCase();
           const { badgeClass, iconClass } = getEstadoVisual(clave);
@@ -201,10 +206,10 @@ export default function UsuariosIndex() {
       {
         key: 'acciones',
         header: 'Acciones',
-        headerClassName: 'text-end pe-4 col-acciones',
-        cellClassName: 'text-end pe-4',
+        headerClassName: 'text-center col-acciones',
+        cellClassName: 'text-center',
         render: (usuario) => (
-          <div className="d-inline-flex gap-2">
+          <div className="d-inline-flex justify-content-center gap-2">
             <StatusDropdown
               id={`dropdown-estado-${usuario.idUsuario}`}
               ariaLabel={`Cambiar estado de ${usuario.nombreUsuario}`}

@@ -19,7 +19,9 @@ export default function LoginIndex() {
 
   const [usuario, setUsuario] = useState('');
   const [contrasena, setContrasena] = useState('');
-  const [mensajeError, setMensajeError] = useState(motivoCierre);
+  const [mensajeError, setMensajeError] = useState(
+    () => motivoCierre || location.state?.mensaje || null,
+  );
   const [enviando, setEnviando] = useState(false);
   const montado = useRef(false);
 
@@ -30,6 +32,21 @@ export default function LoginIndex() {
     logout();
     document.title = 'Iniciar sesión - Pública S.A.';
   }, [logout]);
+
+  // Mostrar aviso por redirección sin sesión o expiración (y consumir state.mensaje como TempData).
+  useEffect(() => {
+    if (motivoCierre) {
+      setMensajeError(motivoCierre);
+      return;
+    }
+    if (location.state?.mensaje) {
+      setMensajeError(location.state.mensaje);
+      navigate('/login', {
+        replace: true,
+        state: destino !== '/' ? { from: destino } : null,
+      });
+    }
+  }, [destino, location.state, motivoCierre, navigate]);
 
   const handleSubmit = async (event) => {
     event.preventDefault();

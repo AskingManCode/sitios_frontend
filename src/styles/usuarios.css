@@ -1,0 +1,12 @@
+/* Estilos específicos de columnas de la tabla de Usuarios */
+.usuarios-table .col-id {
+  width: 70px;
+}
+
+.usuarios-table .col-estado {
+  width: 140px;
+}
+
+.usuarios-table .col-acciones {
+  width: 160px;
+}

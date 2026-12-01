@@ -25,8 +25,10 @@ interface AuthContextValue {
   isLoading: boolean;
   /** Último motivo de cierre forzado (p. ej. sesión expirada), para mostrar en Login. */
   motivoCierre: string | null;
+  /** Indica si el último cierre de sesión fue manual para evitar el aviso de ruta protegida. */
+  omitirAvisoRedirect: boolean;
   login: (nombreUsuario: string, contrasena: string) => Promise<UsuarioSesion>;
-  logout: () => void;
+  logout: (options?: { omitirAviso?: boolean }) => void;
   /** Recarga los datos del usuario autenticado desde el API. */
   refrescarPerfil: () => Promise<void>;
 }
@@ -45,9 +47,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
   const [isLoading, setIsLoading] = useState<boolean>(() => getSesion() !== null);
   const [motivoCierre, setMotivoCierre] = useState<string | null>(null);
+  const [omitirAvisoRedirect, setOmitirAvisoRedirect] = useState(false);
 
-  const logout = useCallback(() => {
+  const logout = useCallback((options?: { omitirAviso?: boolean }) => {
     clearSesion();
+    setOmitirAvisoRedirect(Boolean(options?.omitirAviso));
     setUsuario(null);
   }, []);
 
@@ -71,6 +75,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // Cierre forzado cuando el API responde 401.
   useEffect(() => {
     const handler = () => {
+      setOmitirAvisoRedirect(false);
       setMotivoCierre(MENSAJE_SESION_EXPIRADA);
       setUsuario(null);
     };
@@ -81,6 +86,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = useCallback(async (nombreUsuario: string, contrasena: string) => {
     const sesion = await authService.login({ nombreUsuario, contrasena });
     saveSesion(sesion);
+    setOmitirAvisoRedirect(false);
     setMotivoCierre(null);
     setUsuario(sesion.usuario);
     return sesion.usuario;
@@ -92,11 +98,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isAuthenticated: usuario !== null,
       isLoading,
       motivoCierre,
+      omitirAvisoRedirect,
       login,
       logout,
       refrescarPerfil,
     }),
-    [usuario, isLoading, motivoCierre, login, logout, refrescarPerfil],
+    [usuario, isLoading, motivoCierre, omitirAvisoRedirect, login, logout, refrescarPerfil],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

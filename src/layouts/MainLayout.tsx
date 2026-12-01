@@ -32,7 +32,7 @@ export function MainLayout() {
   }, [pathname]);
 
   const handleLogout = () => {
-    logout();
+    logout({ omitirAviso: true });
     navigate('/login', { replace: true });
   };
 

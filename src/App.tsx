@@ -3,6 +3,7 @@ import { ProtectedRoute } from './components/auth/ProtectedRoute';
 import { AuthProvider } from './context/AuthContext';
 import { NotificationProvider } from './context/NotificationContext';
 import { MainLayout } from './layouts/MainLayout';
+import BienvenidaIndex from './pages/Bienvenida/Index';
 import LoginIndex from './pages/Login/Index';
 import UsuariosIndex from './pages/Usuarios/Index';
 import UsuariosCreate from './pages/Usuarios/Create';
@@ -20,7 +21,7 @@ export default function App() {
             {/* Privadas */}
             <Route element={<ProtectedRoute />}>
               <Route element={<MainLayout />}>
-                <Route path="/" element={null} />
+                <Route path="/" element={<BienvenidaIndex />} />
 
                 {/* Reportes */}
                 <Route path="/reportes/solicitudes" element={null} />

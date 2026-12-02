@@ -1,4 +1,4 @@
-import { BRAND_NAME } from './navigationConfig';
+import { BRAND_NAME } from '../config/navigationConfig';
 
 interface FooterProps {
   brandName?: string;

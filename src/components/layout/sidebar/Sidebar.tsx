@@ -1,4 +1,4 @@
-import type { NavEntry } from './navigationConfig';
+import type { NavEntry } from '../config/navigationConfig';
 import { SidebarBrand } from './SidebarBrand';
 import { SidebarNavGroup } from './SidebarNavGroup';
 import { SidebarNavItem } from './SidebarNavItem';

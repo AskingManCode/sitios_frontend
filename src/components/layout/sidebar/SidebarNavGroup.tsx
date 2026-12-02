@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Collapse } from 'react-bootstrap';
 import { useLocation } from 'react-router-dom';
-import type { NavLeafItem } from './navigationConfig';
+import type { NavLeafItem } from '../config/navigationConfig';
 import { SidebarNavItem } from './SidebarNavItem';
 
 interface SidebarNavGroupProps {
@@ -50,7 +50,7 @@ export function SidebarNavGroup({
     <>
       <button
         type="button"
-        id="reportesToggle"
+        id={`${id}Toggle`}
         data-label={label}
         title={isDesktopCollapsed ? label : undefined}
         aria-expanded={expanded}

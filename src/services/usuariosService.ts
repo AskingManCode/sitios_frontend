@@ -1,6 +1,13 @@
 import { apiClient } from './apiClient';
+import type { PaginatedResponse, PaginationParams } from './pagination';
 
-export type CodigoEstadoUsuario = 'ACTIVO' | 'INACTIVO' | 'BLOQUEADO';
+export const ESTADOS_USUARIO = {
+  ACTIVO: 'ACTIVO',
+  INACTIVO: 'INACTIVO',
+  BLOQUEADO: 'BLOQUEADO',
+} as const;
+
+export type CodigoEstadoUsuario = (typeof ESTADOS_USUARIO)[keyof typeof ESTADOS_USUARIO];
 
 export interface UsuarioApi {
   idUsuario: number;
@@ -16,21 +23,14 @@ export interface UsuarioApi {
   } | null;
 }
 
-export interface UsuariosPaginadosResponse {
-  items: UsuarioApi[];
-  total: number;
-  pagina: number;
-  totalPaginas: number;
-}
+export type UsuariosPaginadosResponse = PaginatedResponse<UsuarioApi>;
 
-export interface ListarUsuariosParams {
-  pagina?: number;
-  limite?: number;
+export interface ListarUsuariosParams extends PaginationParams {
   busqueda?: string;
   estado?: string;
 }
 
-export interface CreateUsuarioPayload {
+export interface CrearUsuarioPayload {
   nombreUsuario: string;
   nombreCompleto: string;
   correo: string;
@@ -38,7 +38,7 @@ export interface CreateUsuarioPayload {
   codigoEstado?: CodigoEstadoUsuario;
 }
 
-export interface UpdateUsuarioPayload {
+export interface ActualizarUsuarioPayload {
   nombreCompleto?: string;
   correo?: string;
   contrasenaActual?: string;
@@ -54,8 +54,9 @@ export interface EliminarUsuarioResponse {
 /** GET /usuarios → listado paginado de usuarios. */
 export async function listarUsuarios(
   params?: ListarUsuariosParams,
+  signal?: AbortSignal,
 ): Promise<UsuariosPaginadosResponse> {
-  const { data } = await apiClient.get<UsuariosPaginadosResponse>('/usuarios', { params });
+  const { data } = await apiClient.get<UsuariosPaginadosResponse>('/usuarios', { params, signal });
   return data;
 }
 
@@ -66,7 +67,7 @@ export async function obtenerUsuarioPorId(id: number): Promise<UsuarioApi> {
 }
 
 /** POST /usuarios → crea un nuevo usuario. */
-export async function crearUsuario(payload: CreateUsuarioPayload): Promise<UsuarioApi> {
+export async function crearUsuario(payload: CrearUsuarioPayload): Promise<UsuarioApi> {
   const { data } = await apiClient.post<UsuarioApi>('/usuarios', payload);
   return data;
 }
@@ -74,7 +75,7 @@ export async function crearUsuario(payload: CreateUsuarioPayload): Promise<Usuar
 /** PUT /usuarios/:id → actualiza datos de usuario (y opcionalmente contraseña). */
 export async function actualizarUsuario(
   id: number,
-  payload: UpdateUsuarioPayload,
+  payload: ActualizarUsuarioPayload,
 ): Promise<UsuarioApi> {
   const { data } = await apiClient.put<UsuarioApi>(`/usuarios/${id}`, payload);
   return data;

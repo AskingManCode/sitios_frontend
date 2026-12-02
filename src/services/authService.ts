@@ -1,5 +1,17 @@
 import { apiClient } from './apiClient';
-import type { SesionGuardada, UsuarioSesion } from '../utils/authStorage';
+
+export interface UsuarioSesion {
+  idUsuario: number;
+  nombreUsuario: string;
+  nombreCompleto: string;
+  correo: string;
+  codigoEstado: string;
+}
+
+export interface SesionGuardada {
+  accessToken: string;
+  usuario: UsuarioSesion;
+}
 
 export interface LoginRequest {
   nombreUsuario: string;

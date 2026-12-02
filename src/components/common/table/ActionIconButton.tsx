@@ -24,7 +24,7 @@ export function ActionIconButton({
 }: ActionIconButtonProps) {
   const classes = `btn btn-sm rounded-circle btn-accion ${className}`.trim();
 
-  if (to) {
+  if (to && !disabled) {
     return (
       <Link to={to} className={classes} aria-label={ariaLabel} title={title}>
         <i className={`bi ${iconClass}`} aria-hidden="true" />

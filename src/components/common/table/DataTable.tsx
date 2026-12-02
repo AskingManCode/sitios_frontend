@@ -40,7 +40,7 @@ export function DataTable<T>({
   const emptyFillerCount =
     !loading && data.length > 0 && fixedRows > data.length ? fixedRows - data.length : 0;
 
-  const estadoHeightStyle =
+  const placeholderRowStyle =
     fixedRows > 0 ? { height: `${fixedRows * DEFAULT_ROW_HEIGHT_PX}px` } : undefined;
 
   return (
@@ -63,7 +63,7 @@ export function DataTable<T>({
               <td
                 colSpan={columns.length}
                 className="text-center text-muted"
-                style={estadoHeightStyle}
+                style={placeholderRowStyle}
               >
                 <span
                   className="spinner-border spinner-border-sm me-2"
@@ -78,7 +78,7 @@ export function DataTable<T>({
               <td
                 colSpan={columns.length}
                 className="text-center text-muted"
-                style={estadoHeightStyle}
+                style={placeholderRowStyle}
               >
                 {emptyMessage}
               </td>

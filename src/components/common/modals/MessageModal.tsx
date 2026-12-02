@@ -1,13 +1,10 @@
 import type { ReactNode } from 'react';
 import { Button, Modal } from 'react-bootstrap';
 
-export type MessageModalVariant = 'info' | 'success' | 'error' | 'warning';
-
 interface MessageModalProps {
   show: boolean;
   title?: string;
   message: ReactNode;
-  variant?: MessageModalVariant;
   onClose: () => void;
 }
 
@@ -28,7 +25,11 @@ export function MessageModal({
           {title}
         </Modal.Title>
       </Modal.Header>
-      <Modal.Body id="modalMensajeBody" className="text-body">
+      <Modal.Body
+        id="modalMensajeBody"
+        className="text-body"
+        style={{ whiteSpace: 'pre-line' }}
+      >
         {message}
       </Modal.Body>
       <Modal.Footer>

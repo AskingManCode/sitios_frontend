@@ -5,7 +5,7 @@ interface WelcomeViewProps {
 }
 
 /**
- * Vista de bienvenida reutilizable con el logo institucional y el saludo al usuario.
+ * Vista de bienvenida con el logo institucional y el saludo al usuario.
  */
 export function WelcomeView({
   logoSrc,

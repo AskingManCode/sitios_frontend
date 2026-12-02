@@ -14,7 +14,8 @@ interface ConfirmDeleteModalProps {
 }
 
 /**
- * Modal neutro reutilizable para confirmar la eliminación de un registro.
+ * Modal neutro reutilizable para confirmar la eliminación de un registro,
+ * siguiendo la misma estética neutra y sin iconos que `MessageModal`.
  */
 export function ConfirmDeleteModal({
   show,
@@ -30,27 +31,23 @@ export function ConfirmDeleteModal({
 }: ConfirmDeleteModalProps) {
   return (
     <Modal show={show} onHide={loading ? undefined : onCancel} centered aria-labelledby="modalEliminarLabel">
-      <Modal.Header closeButton={!loading}>
+      <Modal.Header id="modalEliminarHeader" closeButton={!loading}>
         <Modal.Title as="h5" id="modalEliminarLabel" className="text-dark fw-semibold">
-          <i className="bi bi-exclamation-triangle me-2" aria-hidden="true" />
           {title}
         </Modal.Title>
       </Modal.Header>
-      <Modal.Body>
+      <Modal.Body id="modalEliminarBody" className="text-body">
         <p className="mb-2">{message}</p>
         {itemLabel && <p className="fw-bold mb-0">{itemLabel}</p>}
         {warningText && <small className="text-muted">{warningText}</small>}
       </Modal.Body>
       <Modal.Footer>
         <Button variant="secondary" onClick={onCancel} disabled={loading}>
-          <i className="bi bi-x-lg me-1" aria-hidden="true" />
           {cancelLabel}
         </Button>
         <Button variant="danger" onClick={onConfirm} disabled={loading}>
-          {loading ? (
-            <span className="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true" />
-          ) : (
-            <i className="bi bi-trash-fill me-1" aria-hidden="true" />
+          {loading && (
+            <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true" />
           )}
           {confirmLabel}
         </Button>

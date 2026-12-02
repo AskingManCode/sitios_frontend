@@ -6,14 +6,14 @@ export const MENSAJE_INICIO_SESION_REQUERIDO =
   'Por favor inicie sesión para utilizar el sistema';
 
 /**
- * Protege rutas privadas (equivalente a `PageModelAutenticado` del legado).
+ * Protege rutas privadas.
  * Si no hay sesión, redirige a `/login` recordando la ruta solicitada y mostrando el aviso.
  */
 export function ProtectedRoute({ children }: { children?: ReactNode }) {
-  const { isAuthenticated, isLoading, omitirAvisoRedirect } = useAuth();
+  const { estaAutenticado, cargandoSesion, omitirAvisoRedireccion } = useAuth();
   const location = useLocation();
 
-  if (isLoading) {
+  if (cargandoSesion) {
     return (
       <div className="d-flex justify-content-center align-items-center min-vh-100">
         <div className="spinner-border text-primary" role="status">
@@ -23,10 +23,10 @@ export function ProtectedRoute({ children }: { children?: ReactNode }) {
     );
   }
 
-  if (!isAuthenticated) {
+  if (!estaAutenticado) {
     const routeState = location.state as { fromNotFound?: boolean } | null;
     const requiereAviso =
-      !omitirAvisoRedirect &&
+      !omitirAvisoRedireccion &&
       (location.pathname !== '/' || Boolean(routeState?.fromNotFound));
 
     return (
@@ -34,7 +34,7 @@ export function ProtectedRoute({ children }: { children?: ReactNode }) {
         to="/login"
         replace
         state={{
-          from: omitirAvisoRedirect ? '/' : location.pathname,
+          from: omitirAvisoRedireccion ? '/' : location.pathname,
           ...(requiereAviso ? { mensaje: MENSAJE_INICIO_SESION_REQUERIDO } : {}),
         }}
       />

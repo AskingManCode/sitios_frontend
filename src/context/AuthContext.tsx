@@ -9,26 +9,30 @@ import {
 } from 'react';
 import * as authService from '../services/authService';
 import { SESSION_EXPIRED_EVENT } from '../services/apiClient';
+import { limpiarCacheEstadosUsuario } from '../services/estadosUsuarioService';
 import {
-  clearSesion,
-  getSesion,
-  saveSesion,
-  updateUsuarioSesion,
+  clearStoredSession,
+  getStoredSession,
+  saveStoredSession,
+  updateStoredSessionUser,
   type UsuarioSesion,
 } from '../utils/authStorage';
 
 interface AuthContextValue {
   /** Usuario autenticado (idUsuario, nombreUsuario, nombreCompleto, correo, codigoEstado) o `null`. */
   usuario: UsuarioSesion | null;
-  isAuthenticated: boolean;
+  /** Nombre legible para mostrar en Topbar y Bienvenida. */
+  nombreVisible: string;
+  estaAutenticado: boolean;
   /** `true` mientras se valida la sesión guardada contra `/auth/perfil`. */
-  isLoading: boolean;
+  cargandoSesion: boolean;
   /** Último motivo de cierre forzado (p. ej. sesión expirada), para mostrar en Login. */
   motivoCierre: string | null;
   /** Indica si el último cierre de sesión fue manual para evitar el aviso de ruta protegida. */
-  omitirAvisoRedirect: boolean;
+  omitirAvisoRedireccion: boolean;
   login: (nombreUsuario: string, contrasena: string) => Promise<UsuarioSesion>;
   logout: (options?: { omitirAviso?: boolean }) => void;
+  limpiarMotivoCierre: () => void;
   /** Recarga los datos del usuario autenticado desde el API. */
   refrescarPerfil: () => Promise<void>;
 }
@@ -43,39 +47,45 @@ export const MENSAJE_SESION_EXPIRADA = 'Su sesión ha expirado. Inicie sesión n
  */
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [usuario, setUsuario] = useState<UsuarioSesion | null>(
-    () => getSesion()?.usuario ?? null,
+    () => getStoredSession()?.usuario ?? null,
   );
-  const [isLoading, setIsLoading] = useState<boolean>(() => getSesion() !== null);
+  const [cargandoSesion, setCargandoSesion] = useState<boolean>(() => getStoredSession() !== null);
   const [motivoCierre, setMotivoCierre] = useState<string | null>(null);
-  const [omitirAvisoRedirect, setOmitirAvisoRedirect] = useState(false);
+  const [omitirAvisoRedireccion, setOmitirAvisoRedireccion] = useState(false);
 
   const logout = useCallback((options?: { omitirAviso?: boolean }) => {
-    clearSesion();
-    setOmitirAvisoRedirect(Boolean(options?.omitirAviso));
+    clearStoredSession();
+    limpiarCacheEstadosUsuario();
+    setOmitirAvisoRedireccion(Boolean(options?.omitirAviso));
     setUsuario(null);
+  }, []);
+
+  const limpiarMotivoCierre = useCallback(() => {
+    setMotivoCierre(null);
   }, []);
 
   const refrescarPerfil = useCallback(async () => {
     const perfil = await authService.obtenerPerfil();
-    updateUsuarioSesion(perfil);
+    updateStoredSessionUser(perfil);
     setUsuario(perfil);
   }, []);
 
   // Valida la sesión guardada al iniciar la app.
   useEffect(() => {
-    if (!getSesion()) {
-      setIsLoading(false);
+    if (!getStoredSession()) {
+      setCargandoSesion(false);
       return;
     }
     refrescarPerfil()
       .catch(() => logout())
-      .finally(() => setIsLoading(false));
+      .finally(() => setCargandoSesion(false));
   }, [refrescarPerfil, logout]);
 
   // Cierre forzado cuando el API responde 401.
   useEffect(() => {
     const handler = () => {
-      setOmitirAvisoRedirect(false);
+      limpiarCacheEstadosUsuario();
+      setOmitirAvisoRedireccion(false);
       setMotivoCierre(MENSAJE_SESION_EXPIRADA);
       setUsuario(null);
     };
@@ -85,25 +95,39 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = useCallback(async (nombreUsuario: string, contrasena: string) => {
     const sesion = await authService.login({ nombreUsuario, contrasena });
-    saveSesion(sesion);
-    setOmitirAvisoRedirect(false);
+    saveStoredSession(sesion);
+    setOmitirAvisoRedireccion(false);
     setMotivoCierre(null);
     setUsuario(sesion.usuario);
     return sesion.usuario;
   }, []);
 
+  const nombreVisible = usuario?.nombreCompleto || usuario?.nombreUsuario || 'Usuario';
+
   const value = useMemo<AuthContextValue>(
     () => ({
       usuario,
-      isAuthenticated: usuario !== null,
-      isLoading,
+      nombreVisible,
+      estaAutenticado: usuario !== null,
+      cargandoSesion,
       motivoCierre,
-      omitirAvisoRedirect,
+      omitirAvisoRedireccion,
       login,
       logout,
+      limpiarMotivoCierre,
       refrescarPerfil,
     }),
-    [usuario, isLoading, motivoCierre, omitirAvisoRedirect, login, logout, refrescarPerfil],
+    [
+      usuario,
+      nombreVisible,
+      cargandoSesion,
+      motivoCierre,
+      omitirAvisoRedireccion,
+      login,
+      logout,
+      limpiarMotivoCierre,
+      refrescarPerfil,
+    ],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

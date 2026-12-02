@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   FormActionBar,
@@ -10,65 +10,112 @@ import {
 } from '../../components/common';
 import { useAuth } from '../../context/AuthContext';
 import { useNotification } from '../../context/NotificationContext';
-import { listarEstadosUsuario } from '../../services/catalogosService';
+import { useEstadosUsuario } from '../../hooks/useEstadosUsuario';
+import { createRouteNotificationState } from '../../hooks/useRouteNotification';
 import {
+  ESTADOS_USUARIO,
   actualizarUsuario,
   cambiarEstadoUsuario,
   obtenerUsuarioPorId,
+  type ActualizarUsuarioPayload,
+  type CodigoEstadoUsuario,
 } from '../../services/usuariosService';
-import { getApiErrorMessage, getApiErrorStatus } from '../../utils/apiError';
-import '../../styles/usuarios.css';
+import { getApiErrorMessage, getApiErrorTitle } from '../../utils/apiError';
+
+interface UsuarioEditForm {
+  nombreCompleto: string;
+  correo: string;
+  nombreUsuario: string;
+  codigoEstado: CodigoEstadoUsuario;
+  contrasenaActual: string;
+  contrasenaNueva: string;
+  confirmarContrasena: string;
+}
+
+function validarFormularioEdicion(formData: UsuarioEditForm): string | null {
+  if (!formData.nombreCompleto.trim() || !formData.correo.trim() || !formData.codigoEstado) {
+    return 'Complete todos los campos obligatorios marcados con *.';
+  }
+
+  const deseaCambiarContrasena = Boolean(
+    formData.contrasenaActual || formData.contrasenaNueva || formData.confirmarContrasena,
+  );
+
+  if (!deseaCambiarContrasena) return null;
+
+  if (!formData.contrasenaActual || !formData.contrasenaNueva || !formData.confirmarContrasena) {
+    return 'Debe indicar la contraseña actual, la nueva contraseña y su confirmación.';
+  }
+
+  if (formData.contrasenaNueva !== formData.confirmarContrasena) {
+    return 'La confirmación de contraseña no coincide.';
+  }
+
+  return null;
+}
+
+function construirPayloadActualizacion(formData: UsuarioEditForm): ActualizarUsuarioPayload {
+  const deseaCambiarContrasena = Boolean(
+    formData.contrasenaActual || formData.contrasenaNueva || formData.confirmarContrasena,
+  );
+
+  return {
+    nombreCompleto: formData.nombreCompleto.trim(),
+    correo: formData.correo.trim(),
+    ...(deseaCambiarContrasena
+      ? {
+          contrasenaActual: formData.contrasenaActual,
+          contrasena: formData.contrasenaNueva,
+          confirmarContrasena: formData.confirmarContrasena,
+        }
+      : {}),
+  };
+}
 
 export default function UsuariosEdit() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { showMessage } = useNotification();
-  const { usuario: usuarioSesion, refrescarPerfil } = useAuth();
+  const { showMessage, notifyApiError } = useNotification();
+  const { usuario: usuarioSesion, refrescarPerfil, logout } = useAuth();
+  const { opcionesEstado, cargandoEstados } = useEstadosUsuario();
 
-  const userId = Number(id);
+  const idUsuario = Number(id);
 
-  const [estados, setEstados] = useState([]);
-  const [estadoInicial, setEstadoInicial] = useState('');
-  const [cargando, setCargando] = useState(true);
+  const [estadoInicial, setEstadoInicial] = useState<CodigoEstadoUsuario | ''>('');
+  const [cargandoUsuario, setCargandoUsuario] = useState(true);
   const [guardando, setGuardando] = useState(false);
 
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<UsuarioEditForm>({
     nombreCompleto: '',
     correo: '',
     nombreUsuario: '',
-    codigoEstado: 'ACTIVO',
+    codigoEstado: ESTADOS_USUARIO.ACTIVO,
     contrasenaActual: '',
     contrasenaNueva: '',
     confirmarContrasena: '',
   });
 
   useEffect(() => {
-    if (!Number.isInteger(userId) || userId <= 0) {
+    if (!Number.isInteger(idUsuario) || idUsuario <= 0) {
       navigate('/usuarios', {
         replace: true,
-        state: {
-          notification: {
-            title: 'Advertencia',
-            message: 'Identificador de usuario inválido.',
-          },
-        },
+        state: createRouteNotificationState('Identificador de usuario inválido.', 'Advertencia'),
       });
       return;
     }
 
     let cancelled = false;
-    setCargando(true);
+    setCargandoUsuario(true);
 
-    Promise.all([obtenerUsuarioPorId(userId), listarEstadosUsuario()])
-      .then(([usuarioData, estadosData]) => {
+    obtenerUsuarioPorId(idUsuario)
+      .then((usuarioData) => {
         if (cancelled) return;
-        setEstados(estadosData);
         setEstadoInicial(usuarioData.codigoEstado);
         setFormData({
           nombreCompleto: usuarioData.nombreCompleto ?? '',
           correo: usuarioData.correo ?? '',
           nombreUsuario: usuarioData.nombreUsuario ?? '',
-          codigoEstado: usuarioData.codigoEstado ?? 'ACTIVO',
+          codigoEstado: usuarioData.codigoEstado ?? ESTADOS_USUARIO.ACTIVO,
           contrasenaActual: '',
           contrasenaNueva: '',
           confirmarContrasena: '',
@@ -76,104 +123,80 @@ export default function UsuariosEdit() {
       })
       .catch((error) => {
         if (cancelled) return;
-        const status = getApiErrorStatus(error);
         navigate('/usuarios', {
           replace: true,
-          state: {
-            notification: {
-              title: status === 404 ? 'Advertencia' : 'Error',
-              message: getApiErrorMessage(error, 'Usuario no encontrado.'),
-            },
-          },
+          state: createRouteNotificationState(
+            getApiErrorMessage(error, 'Usuario no encontrado.'),
+            getApiErrorTitle(error),
+          ),
         });
       })
       .finally(() => {
-        if (!cancelled) setCargando(false);
+        if (!cancelled) setCargandoUsuario(false);
       });
 
     return () => {
       cancelled = true;
     };
-  }, [navigate, userId]);
+  }, [idUsuario, navigate]);
 
-  const opcionesEstado = useMemo(
-    () =>
-      estados.map((est) => ({
-        value: est.codigoEstado,
-        label: est.nombre,
-      })),
-    [estados],
-  );
+  const cargando = cargandoUsuario || cargandoEstados;
 
-  const handleChange = (event) => {
+  const handleChange = (event: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = event.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmit = async (event) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (cargando || guardando) return;
 
-    if (!formData.nombreCompleto.trim() || !formData.correo.trim() || !formData.codigoEstado) {
-      showMessage('Complete todos los campos obligatorios marcados con *.', 'Validación');
+    const mensajeValidacion = validarFormularioEdicion(formData);
+    if (mensajeValidacion) {
+      showMessage(mensajeValidacion, 'Validación');
       return;
     }
 
-    const deseaCambiarContrasena = Boolean(
-      formData.contrasenaActual || formData.contrasenaNueva || formData.confirmarContrasena,
-    );
-
-    if (deseaCambiarContrasena) {
-      if (!formData.contrasenaActual || !formData.contrasenaNueva || !formData.confirmarContrasena) {
-        showMessage(
-          'Debe indicar la contraseña actual, la nueva contraseña y su confirmación.',
-          'Validación',
-        );
-        return;
-      }
-
-      if (formData.contrasenaNueva !== formData.confirmarContrasena) {
-        showMessage('La confirmación de contraseña no coincide.', 'Validación');
-        return;
-      }
-    }
-
-    const payload = {
-      nombreCompleto: formData.nombreCompleto.trim(),
-      correo: formData.correo.trim(),
-      ...(deseaCambiarContrasena
-        ? {
-            contrasenaActual: formData.contrasenaActual,
-            contrasena: formData.contrasenaNueva,
-            confirmarContrasena: formData.confirmarContrasena,
-          }
-        : {}),
-    };
+    const payload = construirPayloadActualizacion(formData);
 
     setGuardando(true);
+    let datosActualizados = false;
     try {
-      await actualizarUsuario(userId, payload);
+      await actualizarUsuario(idUsuario, payload);
+      datosActualizados = true;
 
       if (formData.codigoEstado !== estadoInicial) {
-        await cambiarEstadoUsuario(userId, formData.codigoEstado);
+        await cambiarEstadoUsuario(idUsuario, formData.codigoEstado);
+        setEstadoInicial(formData.codigoEstado);
       }
 
-      if (usuarioSesion?.idUsuario === userId) {
+      if (usuarioSesion?.idUsuario === idUsuario) {
+        if (formData.codigoEstado !== ESTADOS_USUARIO.ACTIVO) {
+          logout({ omitirAviso: true });
+          navigate('/login', {
+            replace: true,
+            state: { mensaje: 'Su cuenta cambió de estado y la sesión fue cerrada.' },
+          });
+          return;
+        }
         await refrescarPerfil();
       }
 
       navigate('/usuarios', {
-        state: {
-          notification: {
-            title: 'Éxito',
-            message: 'Usuario actualizado correctamente.',
-          },
-        },
+        state: createRouteNotificationState('Usuario actualizado correctamente.', 'Éxito'),
       });
     } catch (error) {
-      const status = getApiErrorStatus(error);
-      const titulo = status === 400 || status === 409 ? 'Advertencia' : 'Error';
-      showMessage(getApiErrorMessage(error, 'No se pudo actualizar el usuario.'), titulo);
+      if (datosActualizados) {
+        showMessage(
+          `Los datos del usuario se guardaron, pero no se pudo actualizar el estado:\n${getApiErrorMessage(
+            error,
+            'Intente cambiar el estado nuevamente.',
+          )}`,
+          getApiErrorTitle(error),
+        );
+      } else {
+        notifyApiError(error, 'No se pudo actualizar el usuario.');
+      }
       setGuardando(false);
     }
   };

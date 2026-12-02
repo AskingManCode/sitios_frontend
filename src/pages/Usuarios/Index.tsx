@@ -1,5 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useCallback, useMemo, useState } from 'react';
 import {
   ActionIconButton,
   ConfirmDeleteModal,
@@ -9,26 +8,32 @@ import {
   SectionCard,
   StatusBadge,
   StatusDropdown,
+  type DataTableColumn,
+  type StatusDropdownOption,
 } from '../../components/common';
 import { useNotification } from '../../context/NotificationContext';
-import { listarEstadosUsuario } from '../../services/catalogosService';
+import { useEstadosUsuario } from '../../hooks/useEstadosUsuario';
+import { usePaginatedList } from '../../hooks/usePaginatedList';
+import { useRouteNotification } from '../../hooks/useRouteNotification';
 import {
+  ESTADOS_USUARIO,
   cambiarEstadoUsuario,
   eliminarUsuario,
   listarUsuarios,
+  type CodigoEstadoUsuario,
+  type UsuarioApi,
 } from '../../services/usuariosService';
-import { getApiErrorMessage, getApiErrorStatus } from '../../utils/apiError';
 import '../../styles/usuarios.css';
 
 const REGISTROS_POR_PAGINA = 10;
 
-const ESTADO_BADGE_MAP = {
-  ACTIVO: { badgeClass: 'text-bg-success', iconClass: 'bi-check-circle-fill' },
-  INACTIVO: { badgeClass: 'text-bg-secondary', iconClass: 'bi-dash-circle-fill' },
-  BLOQUEADO: { badgeClass: 'text-bg-danger', iconClass: 'bi-ban' },
+const ESTADO_BADGE_MAP: Record<string, { badgeClass: string; iconClass: string }> = {
+  [ESTADOS_USUARIO.ACTIVO]: { badgeClass: 'text-bg-success', iconClass: 'bi-check-circle-fill' },
+  [ESTADOS_USUARIO.INACTIVO]: { badgeClass: 'text-bg-secondary', iconClass: 'bi-dash-circle-fill' },
+  [ESTADOS_USUARIO.BLOQUEADO]: { badgeClass: 'text-bg-danger', iconClass: 'bi-ban' },
 };
 
-function getEstadoVisual(codigoEstado) {
+function getEstadoVisual(codigoEstado?: string) {
   const clave = String(codigoEstado ?? '').toUpperCase();
   return (
     ESTADO_BADGE_MAP[clave] ?? {
@@ -39,76 +44,31 @@ function getEstadoVisual(codigoEstado) {
 }
 
 export default function UsuariosIndex() {
-  const { showMessage } = useNotification();
-  const location = useLocation();
-  const navigate = useNavigate();
+  const { showMessage, notifyApiError } = useNotification();
 
-  const [usuarios, setUsuarios] = useState([]);
-  const [estados, setEstados] = useState([]);
-  const [paginaActual, setPaginaActual] = useState(1);
-  const [totalPaginas, setTotalPaginas] = useState(1);
-  const [totalRegistros, setTotalRegistros] = useState(0);
-  const [cargando, setCargando] = useState(true);
-  const [cambiandoEstadoId, setCambiandoEstadoId] = useState(null);
-  const [usuarioEliminar, setUsuarioEliminar] = useState(null);
+  useRouteNotification();
+
+  const {
+    items: usuarios,
+    setItems: setUsuarios,
+    currentPage,
+    setCurrentPage,
+    totalPages,
+    totalItems,
+    isLoading,
+    handleAfterDelete,
+  } = usePaginatedList<UsuarioApi>({
+    fetcher: listarUsuarios,
+    pageSize: REGISTROS_POR_PAGINA,
+    errorMessage: 'No se pudo cargar la lista de usuarios.',
+  });
+
+  const { estados, mapaEstados } = useEstadosUsuario();
+  const [cambiandoEstadoId, setCambiandoEstadoId] = useState<number | null>(null);
+  const [usuarioAEliminar, setUsuarioAEliminar] = useState<UsuarioApi | null>(null);
   const [eliminando, setEliminando] = useState(false);
 
-  // Mostrar notificación enviada tras crear/editar y limpiar location.state
-  useEffect(() => {
-    const notification = location.state?.notification;
-    if (notification?.message) {
-      showMessage(notification.message, notification.title ?? 'Mensaje');
-      navigate(location.pathname, { replace: true, state: null });
-    }
-  }, [location.pathname, location.state, navigate, showMessage]);
-
-  // Cargar catálogo de estados una sola vez
-  useEffect(() => {
-    let cancelled = false;
-    listarEstadosUsuario()
-      .then((data) => {
-        if (!cancelled) setEstados(data);
-      })
-      .catch((error) => {
-        if (!cancelled) {
-          showMessage(getApiErrorMessage(error, 'No se pudieron cargar los estados de usuario.'), 'Error');
-        }
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [showMessage]);
-
-  const cargarUsuarios = useCallback(
-    async (pagina) => {
-      setCargando(true);
-      try {
-        const res = await listarUsuarios({ pagina, limite: REGISTROS_POR_PAGINA });
-        setUsuarios(res.items ?? []);
-        setTotalPaginas(Math.max(1, res.totalPaginas ?? 1));
-        setTotalRegistros(res.total ?? 0);
-      } catch (error) {
-        showMessage(getApiErrorMessage(error, 'No se pudo cargar la lista de usuarios.'), 'Error');
-      } finally {
-        setCargando(false);
-      }
-    },
-    [showMessage],
-  );
-
-  useEffect(() => {
-    cargarUsuarios(paginaActual);
-  }, [cargarUsuarios, paginaActual]);
-
-  const mapaEstados = useMemo(() => {
-    const mapa = new Map();
-    for (const est of estados) {
-      mapa.set(String(est.codigoEstado).toUpperCase(), est.nombre);
-    }
-    return mapa;
-  }, [estados]);
-
-  const opcionesEstado = useMemo(
+  const opcionesEstado = useMemo<StatusDropdownOption[]>(
     () =>
       estados.map((est) => ({
         value: est.codigoEstado,
@@ -119,47 +79,56 @@ export default function UsuariosIndex() {
   );
 
   const handleCambiarEstado = useCallback(
-    async (usuario, opcion) => {
+    async (usuario: UsuarioApi, opcion: StatusDropdownOption) => {
       setCambiandoEstadoId(usuario.idUsuario);
       try {
-        await cambiarEstadoUsuario(usuario.idUsuario, opcion.value);
-        await cargarUsuarios(paginaActual);
-        showMessage('Estado actualizado correctamente.', 'Ok');
+        const actualizado = await cambiarEstadoUsuario(
+          usuario.idUsuario,
+          opcion.value as CodigoEstadoUsuario,
+        );
+        setUsuarios((prev) =>
+          prev.map((item) =>
+            item.idUsuario === usuario.idUsuario
+              ? {
+                  ...item,
+                  ...actualizado,
+                  estado: {
+                    codigoEstado: opcion.value,
+                    nombre: opcion.label,
+                  },
+                }
+              : item,
+          ),
+        );
+        showMessage('Estado actualizado correctamente.', 'Éxito');
       } catch (error) {
-        showMessage(getApiErrorMessage(error, 'No se pudo actualizar el estado del usuario.'), 'Error');
+        notifyApiError(error, 'No se pudo actualizar el estado del usuario.');
       } finally {
         setCambiandoEstadoId(null);
       }
     },
-    [cargarUsuarios, paginaActual, showMessage],
+    [notifyApiError, setUsuarios, showMessage],
   );
 
   const handleConfirmarEliminar = async () => {
-    if (!usuarioEliminar || eliminando) return;
-    const eliminado = usuarioEliminar;
+    if (!usuarioAEliminar || eliminando) return;
+    const eliminado = usuarioAEliminar;
 
     setEliminando(true);
     try {
       await eliminarUsuario(eliminado.idUsuario);
-      setUsuarioEliminar(null);
-      showMessage('Usuario eliminado correctamente.', 'Ok');
-
-      if (usuarios.length === 1 && paginaActual > 1) {
-        setPaginaActual((prev) => Math.max(1, prev - 1));
-      } else {
-        await cargarUsuarios(paginaActual);
-      }
+      setUsuarioAEliminar(null);
+      showMessage('Usuario eliminado correctamente.', 'Éxito');
+      await handleAfterDelete();
     } catch (error) {
-      setUsuarioEliminar(null);
-      const status = getApiErrorStatus(error);
-      const titulo = status === 409 ? 'Advertencia' : 'Error';
-      showMessage(getApiErrorMessage(error, 'No se pudo eliminar el usuario.'), titulo);
+      setUsuarioAEliminar(null);
+      notifyApiError(error, 'No se pudo eliminar el usuario.');
     } finally {
       setEliminando(false);
     }
   };
 
-  const columnas = useMemo(
+  const columnas = useMemo<DataTableColumn<UsuarioApi>[]>(
     () => [
       {
         key: 'idUsuario',
@@ -230,7 +199,7 @@ export default function UsuariosIndex() {
               iconClass="bi-trash-fill"
               title="Eliminar"
               ariaLabel={`Eliminar ${usuario.nombreUsuario}`}
-              onClick={() => setUsuarioEliminar(usuario)}
+              onClick={() => setUsuarioAEliminar(usuario)}
             />
           </div>
         ),
@@ -252,7 +221,7 @@ export default function UsuariosIndex() {
           columns={columnas}
           data={usuarios}
           rowKey={(usuario) => usuario.idUsuario}
-          loading={cargando}
+          loading={isLoading}
           loadingMessage="Cargando usuarios..."
           emptyMessage="No hay usuarios registrados."
           tableClassName="usuarios-table"
@@ -260,20 +229,20 @@ export default function UsuariosIndex() {
       </SectionCard>
 
       <PaginationBar
-        paginaActual={paginaActual}
-        totalPaginas={totalPaginas}
-        totalRegistros={totalRegistros}
-        limite={REGISTROS_POR_PAGINA}
-        onPageChange={setPaginaActual}
+        currentPage={currentPage}
+        totalPages={totalPages}
+        totalItems={totalItems}
+        pageSize={REGISTROS_POR_PAGINA}
+        onPageChange={setCurrentPage}
         ariaLabel="Paginación de usuarios"
       />
 
       <ConfirmDeleteModal
-        show={Boolean(usuarioEliminar)}
+        show={Boolean(usuarioAEliminar)}
         message="¿Está seguro que desea eliminar al usuario?"
-        itemLabel={usuarioEliminar?.nombreUsuario}
+        itemLabel={usuarioAEliminar?.nombreUsuario}
         loading={eliminando}
-        onCancel={() => setUsuarioEliminar(null)}
+        onCancel={() => setUsuarioAEliminar(null)}
         onConfirm={handleConfirmarEliminar}
       />
     </>

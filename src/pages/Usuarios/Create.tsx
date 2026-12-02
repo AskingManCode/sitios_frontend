@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   FormActionBar,
@@ -9,73 +9,57 @@ import {
   SectionCard,
 } from '../../components/common';
 import { useNotification } from '../../context/NotificationContext';
-import { listarEstadosUsuario } from '../../services/catalogosService';
-import { crearUsuario } from '../../services/usuariosService';
-import { getApiErrorMessage, getApiErrorStatus } from '../../utils/apiError';
-import '../../styles/usuarios.css';
+import { useEstadosUsuario } from '../../hooks/useEstadosUsuario';
+import { createRouteNotificationState } from '../../hooks/useRouteNotification';
+import {
+  ESTADOS_USUARIO,
+  crearUsuario,
+  type CodigoEstadoUsuario,
+} from '../../services/usuariosService';
+
+interface UsuarioCreateForm {
+  nombreCompleto: string;
+  correo: string;
+  nombreUsuario: string;
+  contrasena: string;
+  codigoEstado: CodigoEstadoUsuario;
+}
 
 export default function UsuariosCreate() {
-  const { showMessage } = useNotification();
+  const { showMessage, notifyApiError } = useNotification();
   const navigate = useNavigate();
+  const { estados, cargandoEstados, opcionesEstado } = useEstadosUsuario();
 
-  const [estados, setEstados] = useState([]);
-  const [cargandoEstados, setCargandoEstados] = useState(true);
   const [guardando, setGuardando] = useState(false);
 
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<UsuarioCreateForm>({
     nombreCompleto: '',
     correo: '',
     nombreUsuario: '',
     contrasena: '',
-    codigoEstado: 'ACTIVO',
+    codigoEstado: ESTADOS_USUARIO.ACTIVO,
   });
 
   useEffect(() => {
-    let cancelled = false;
-    listarEstadosUsuario()
-      .then((data) => {
-        if (cancelled) return;
-        setEstados(data);
-        if (data.length > 0) {
-          const activo = data.find((e) => String(e.codigoEstado).toUpperCase() === 'ACTIVO');
-          setFormData((prev) => ({
-            ...prev,
-            codigoEstado: activo ? activo.codigoEstado : data[0].codigoEstado,
-          }));
-        }
-      })
-      .catch((error) => {
-        if (!cancelled) {
-          showMessage(
-            getApiErrorMessage(error, 'No se pudieron cargar los estados de usuario.'),
-            'Error',
-          );
-        }
-      })
-      .finally(() => {
-        if (!cancelled) setCargandoEstados(false);
-      });
+    if (estados.length === 0) return;
+    setFormData((prev) => {
+      if (estados.some((e) => e.codigoEstado === prev.codigoEstado)) return prev;
+      const activo = estados.find(
+        (e) => String(e.codigoEstado).toUpperCase() === ESTADOS_USUARIO.ACTIVO,
+      );
+      return {
+        ...prev,
+        codigoEstado: (activo ? activo.codigoEstado : estados[0].codigoEstado) as CodigoEstadoUsuario,
+      };
+    });
+  }, [estados]);
 
-    return () => {
-      cancelled = true;
-    };
-  }, [showMessage]);
-
-  const opcionesEstado = useMemo(
-    () =>
-      estados.map((est) => ({
-        value: est.codigoEstado,
-        label: est.nombre,
-      })),
-    [estados],
-  );
-
-  const handleChange = (event) => {
+  const handleChange = (event: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = event.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmit = async (event) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (guardando) return;
 
@@ -101,17 +85,10 @@ export default function UsuariosCreate() {
       });
 
       navigate('/usuarios', {
-        state: {
-          notification: {
-            title: 'Éxito',
-            message: 'Usuario creado correctamente.',
-          },
-        },
+        state: createRouteNotificationState('Usuario creado correctamente.', 'Éxito'),
       });
     } catch (error) {
-      const status = getApiErrorStatus(error);
-      const titulo = status === 400 || status === 409 ? 'Advertencia' : 'Error';
-      showMessage(getApiErrorMessage(error, 'No se pudo crear el usuario.'), titulo);
+      notifyApiError(error, 'No se pudo crear el usuario.');
       setGuardando(false);
     }
   };

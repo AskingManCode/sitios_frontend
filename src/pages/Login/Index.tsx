@@ -1,10 +1,15 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import logoImg from '../../assets/logo.png';
-import { PasswordInput } from '../../components/common/PasswordInput';
+import { PasswordInput } from '../../components/common';
 import { useAuth } from '../../context/AuthContext';
 import { getApiErrorMessage } from '../../utils/apiError';
 import '../../styles/login.css';
+
+interface LoginLocationState {
+  from?: string;
+  mensaje?: string;
+}
 
 const MENSAJE_CREDENCIALES = 'Usuario y/o contraseña incorrectos.';
 
@@ -12,23 +17,24 @@ const MENSAJE_CREDENCIALES = 'Usuario y/o contraseña incorrectos.';
  * HU USR1 — Inicio de sesión (diseño 1:1 con Pages/Login/Index.cshtml del legado C#).
  */
 export default function LoginIndex() {
-  const { login, logout, motivoCierre } = useAuth();
+  const { login, logout, motivoCierre, limpiarMotivoCierre } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const destino = location.state?.from && location.state.from !== '/login' ? location.state.from : '/';
+  const state = location.state as LoginLocationState | null;
+  const destino = state?.from && state.from !== '/login' ? state.from : '/';
 
   const [usuario, setUsuario] = useState('');
   const [contrasena, setContrasena] = useState('');
-  const [mensajeError, setMensajeError] = useState(
-    () => motivoCierre || location.state?.mensaje || null,
+  const [mensajeError, setMensajeError] = useState<string | null>(
+    () => motivoCierre || state?.mensaje || null,
   );
   const [enviando, setEnviando] = useState(false);
-  const montado = useRef(false);
+  const sesionInicialLimpiada = useRef(false);
 
   // Igual que el legado: entrar a la página de login cierra la sesión actual.
   useEffect(() => {
-    if (montado.current) return;
-    montado.current = true;
+    if (sesionInicialLimpiada.current) return;
+    sesionInicialLimpiada.current = true;
     logout();
     document.title = 'Iniciar sesión - Pública S.A.';
   }, [logout]);
@@ -37,18 +43,19 @@ export default function LoginIndex() {
   useEffect(() => {
     if (motivoCierre) {
       setMensajeError(motivoCierre);
+      limpiarMotivoCierre();
       return;
     }
-    if (location.state?.mensaje) {
-      setMensajeError(location.state.mensaje);
+    if (state?.mensaje) {
+      setMensajeError(state.mensaje);
       navigate('/login', {
         replace: true,
         state: destino !== '/' ? { from: destino } : null,
       });
     }
-  }, [destino, location.state, motivoCierre, navigate]);
+  }, [destino, limpiarMotivoCierre, motivoCierre, navigate, state]);
 
-  const handleSubmit = async (event) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (enviando) return;
 

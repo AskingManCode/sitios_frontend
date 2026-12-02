@@ -7,14 +7,13 @@ import '../../styles/bienvenida.css';
  * HU USR2 — Página de bienvenida dentro de la plantilla USR3.
  */
 export default function BienvenidaIndex() {
-  const { usuario } = useAuth();
-  const nombreCompleto = usuario?.nombreCompleto || usuario?.nombreUsuario || 'Usuario';
+  const { nombreVisible } = useAuth();
 
   return (
     <WelcomeView
       logoSrc={logoImg}
       logoAlt="Logo de Pública S.A."
-      userName={nombreCompleto}
+      userName={nombreVisible}
     />
   );
 }

@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:plesk": "tsc -b && vite build --base=/PublicaSA_GestorSolicitudes/",
     "preview": "vite preview",
     "typecheck": "tsc -b",
     "lint": "oxlint src"

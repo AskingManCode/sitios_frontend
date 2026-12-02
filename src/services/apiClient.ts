@@ -1,9 +1,13 @@
 import axios from 'axios';
-import { clearSesion, getAccessToken } from '../utils/authStorage';
+import { clearStoredSession, getAccessToken } from '../utils/authStorage';
+
+const DEFAULT_API_BASE_URL = import.meta.env.DEV
+  ? 'http://localhost:3000/api/v1'
+  : 'https://sitios.pymes-cr.com/api/v1';
 
 /** URL base del API. Configurable con `VITE_API_URL` (ver `.env.example`). */
 export const API_BASE_URL = (
-  import.meta.env.VITE_API_URL || 'https://sitios.pymes-cr.com/api/v1'
+  import.meta.env.VITE_API_URL || DEFAULT_API_BASE_URL
 ).replace(/\/+$/, '');
 
 /** Evento global emitido cuando el API responde 401 (sesión inválida/expirada). */
@@ -34,7 +38,7 @@ apiClient.interceptors.response.use(
     const status = error?.response?.status;
     const url: string = error?.config?.url ?? '';
     if (status === 401 && !url.includes('/auth/login')) {
-      clearSesion();
+      clearStoredSession();
       window.dispatchEvent(new CustomEvent(SESSION_EXPIRED_EVENT));
     }
     return Promise.reject(error);

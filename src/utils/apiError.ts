@@ -25,3 +25,14 @@ export function getApiErrorMessage(
 export function getApiErrorStatus(error: unknown): number | undefined {
   return axios.isAxiosError(error) ? error.response?.status : undefined;
 }
+
+/** Clasifica el título del modal según el código HTTP de respuesta del API. */
+export function getApiErrorTitle(error: unknown): 'Advertencia' | 'Error' {
+  const status = getApiErrorStatus(error);
+  return status === 400 || status === 404 || status === 409 ? 'Advertencia' : 'Error';
+}
+
+/** Indica si la petición HTTP fue cancelada intencionalmente (p. ej. vía AbortController). */
+export function isApiRequestCanceled(error: unknown): boolean {
+  return axios.isCancel(error);
+}

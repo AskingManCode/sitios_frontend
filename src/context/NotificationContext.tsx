@@ -6,39 +6,18 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import {
-  MessageModal,
-  type MessageModalVariant,
-} from '../components/common/MessageModal';
-
-interface NotificationOptions {
-  title?: string;
-  message: ReactNode;
-  variant?: MessageModalVariant;
-}
+import { MessageModal } from '../components/common/modals/MessageModal';
+import { getApiErrorMessage, getApiErrorTitle } from '../utils/apiError';
 
 interface NotificationContextValue {
-  showMessage: (
-    messageOrOptions: ReactNode | NotificationOptions,
-    title?: string,
-  ) => void;
+  showMessage: (message: ReactNode, title?: string) => void;
+  notifyApiError: (error: unknown, fallback?: string, title?: string) => void;
   closeMessage: () => void;
 }
 
 const NotificationContext = createContext<NotificationContextValue | undefined>(
   undefined,
 );
-
-function isNotificationOptions(
-  value: ReactNode | NotificationOptions,
-): value is NotificationOptions {
-  return (
-    typeof value === 'object' &&
-    value !== null &&
-    !Array.isArray(value) &&
-    'message' in value
-  );
-}
 
 /**
  * Proveedor global de notificaciones mediante modal neutro sin color.
@@ -55,23 +34,21 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
   });
 
   const showMessage = useCallback(
-    (messageOrOptions: ReactNode | NotificationOptions, title?: string) => {
-      if (isNotificationOptions(messageOrOptions)) {
-        setState({
-          show: true,
-          title: messageOrOptions.title ?? 'Mensaje',
-          message: messageOrOptions.message,
-        });
-        return;
-      }
-
+    (message: ReactNode, title = 'Mensaje') => {
       setState({
         show: true,
-        title: title ?? 'Mensaje',
-        message: messageOrOptions,
+        title,
+        message,
       });
     },
     [],
+  );
+
+  const notifyApiError = useCallback(
+    (error: unknown, fallback?: string, title?: string) => {
+      showMessage(getApiErrorMessage(error, fallback), title ?? getApiErrorTitle(error));
+    },
+    [showMessage],
   );
 
   const closeMessage = useCallback(() => {
@@ -79,8 +56,8 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ showMessage, closeMessage }),
-    [showMessage, closeMessage],
+    () => ({ showMessage, notifyApiError, closeMessage }),
+    [showMessage, notifyApiError, closeMessage],
   );
 
   return (

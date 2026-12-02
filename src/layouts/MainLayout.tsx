@@ -3,20 +3,20 @@ import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import avatarDefaultImg from '../assets/avatar-default.png';
 import logoImg from '../assets/logo.png';
-import { Sidebar } from '../components/layout/Sidebar';
-import { Topbar } from '../components/layout/Topbar';
-import { Footer } from '../components/layout/Footer';
 import {
   BRAND_NAME,
+  Footer,
   SIDEBAR_NAVIGATION,
+  Sidebar,
+  Topbar,
   getPageTitle,
-} from '../components/layout/navigationConfig';
+} from '../components/layout';
 import { useSidebar } from '../hooks/useSidebar';
 
 export function MainLayout() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const { usuario, logout } = useAuth();
+  const { nombreVisible, logout } = useAuth();
   const openButtonRef = useRef<HTMLButtonElement | null>(null);
   const {
     isCollapsed,
@@ -55,7 +55,7 @@ export function MainLayout() {
 
       <div id="page-content-wrapper" className="d-flex flex-column">
         <Topbar
-          userName={usuario?.nombreCompleto || usuario?.nombreUsuario || 'Usuario'}
+          userName={nombreVisible}
           avatarSrc={avatarDefaultImg}
           isMobileOpen={isMobileOpen}
           openButtonRef={openButtonRef}

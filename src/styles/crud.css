@@ -1,26 +1,19 @@
 /* Estilos compartidos para pantallas CRUD del sistema */
-:root {
-  --publica-primary: #4e73df;
-}
 
 /* Card superior con borde izquierdo azul */
-.crud-header-card,
-.usuarios-header-card {
+.crud-header-card {
   border-left: 4px solid var(--publica-primary) !important;
 }
 
-.crud-header-card h1,
-.usuarios-header-card h1 {
+.crud-header-card h1 {
   color: var(--publica-primary);
 }
 
-.crud-section-title,
-.usuarios-section-title {
+.crud-section-title {
   color: var(--publica-primary);
 }
 
-.crud-form-label,
-.usuarios-form-label {
+.crud-form-label {
   color: #5a5c69;
   font-size: 0.8rem;
   text-transform: uppercase;
@@ -36,8 +29,8 @@
 
 .btn-nuevo:hover,
 .btn-nuevo:focus {
-  background-color: #2e59d9;
-  border-color: #2e59d9;
+  background-color: var(--publica-primary-hover);
+  border-color: var(--publica-primary-hover);
   color: white;
 }
 
@@ -56,30 +49,26 @@
 
 .btn-accion:hover,
 .btn-accion:focus {
-  background-color: #2e59d9;
+  background-color: var(--publica-primary-hover);
   color: white;
 }
 
 /* Tabla */
-.crud-table,
-.usuarios-table {
+.crud-table {
   table-layout: fixed;
   width: 100%;
 }
 
-.crud-table thead,
-.usuarios-table thead {
+.crud-table thead {
   background-color: #343a40;
   color: white;
 }
 
-.crud-table-responsive,
-.usuarios-table-responsive {
+.crud-table-responsive {
   overflow: visible !important;
 }
 
-.crud-table th,
-.usuarios-table th {
+.crud-table th {
   font-weight: 600;
   font-size: 0.85rem;
   text-transform: uppercase;
@@ -110,31 +99,27 @@
 }
 
 /* Paginación */
-.crud-pagination .page-link,
-.usuarios-pagination .page-link {
+.crud-pagination .page-link {
   color: var(--publica-primary);
   border-radius: 0.35rem;
   margin: 0 2px;
   border: 1px solid #dee2e6;
 }
 
-.crud-pagination .page-item.active .page-link,
-.usuarios-pagination .page-item.active .page-link {
+.crud-pagination .page-item.active .page-link {
   background-color: var(--publica-primary);
   border-color: var(--publica-primary);
   color: white;
 }
 
-.crud-pagination .page-item.disabled .page-link,
-.usuarios-pagination .page-item.disabled .page-link {
+.crud-pagination .page-item.disabled .page-link {
   color: #adb5bd;
   background-color: #f8f9fc;
   border-color: #dee2e6;
   pointer-events: none;
 }
 
-.crud-pagination .page-link:hover,
-.usuarios-pagination .page-link:hover {
+.crud-pagination .page-link:hover {
   background-color: #eaecf4;
   color: var(--publica-primary);
 }
@@ -144,34 +129,29 @@
   display: none;
 }
 
-.crud-dropdown-menu,
-.usuarios-dropdown-menu {
+.crud-dropdown-menu {
   min-width: 180px;
   font-size: 0.9rem;
 }
 
-.crud-dropdown-menu .dropdown-item,
-.usuarios-dropdown-menu .dropdown-item {
+.crud-dropdown-menu .dropdown-item {
   display: flex;
   align-items: center;
   padding: 0.45rem 1rem;
 }
 
-.crud-dropdown-menu .dropdown-item:hover,
-.usuarios-dropdown-menu .dropdown-item:hover {
+.crud-dropdown-menu .dropdown-item:hover {
   background-color: #f8f9fc;
 }
 
 /* Estado actual: marcado y no seleccionable */
-.crud-dropdown-menu .dropdown-item.active-state:disabled,
-.usuarios-dropdown-menu .dropdown-item.active-state:disabled {
+.crud-dropdown-menu .dropdown-item.active-state:disabled {
   color: inherit;
   font-weight: 600;
   opacity: 1;
   background-color: #f8f9fc;
 }
 
-.crud-dropdown-menu .dropdown-item.active-state .bi-check-lg,
-.usuarios-dropdown-menu .dropdown-item.active-state .bi-check-lg {
+.crud-dropdown-menu .dropdown-item.active-state .bi-check-lg {
   color: var(--publica-primary);
 }

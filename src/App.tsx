@@ -32,9 +32,14 @@ export default function App() {
                 <Route path="/solicitudes" element={null} />
                 <Route path="/solicitudes/crear" element={null} />
                 <Route path="/solicitudes/editar/:id" element={null} />
-                <Route path="/solicitudes/desgloses" element={null} />
-                <Route path="/solicitudes/participaciones" element={null} />
-                <Route path="/solicitudes/tareas" element={null} />
+                <Route path="/solicitudes/:idSolicitud/desgloses" element={null} />
+                <Route path="/solicitudes/:idSolicitud/desgloses/crear" element={null} />
+                <Route path="/solicitudes/:idSolicitud/desgloses/editar/:idDesglose" element={null} />
+                <Route path="/solicitudes/:idSolicitud/participaciones" element={null} />
+                <Route path="/solicitudes/:idSolicitud/participaciones/:idPropuesta" element={null} />
+                <Route path="/solicitudes/:idSolicitud/tareas" element={null} />
+                <Route path="/solicitudes/:idSolicitud/tareas/crear" element={null} />
+                <Route path="/solicitudes/:idSolicitud/tareas/editar/:idTarea" element={null} />
 
                 {/* Representantes */}
                 <Route path="/representantes" element={null} />

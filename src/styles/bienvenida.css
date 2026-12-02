@@ -67,7 +67,7 @@
   object-fit: cover;
   background: #ffffff;
   padding: 5px;
-  border: 3px solid #4e73df;
+  border: 3px solid var(--publica-primary);
   box-shadow: 0 4px 14px rgba(46, 89, 217, 0.18);
 }
 
@@ -90,7 +90,7 @@
   font-size: clamp(2.1rem, 4.5vw, 3.2rem);
   font-weight: 800;
   letter-spacing: -0.02em;
-  background: linear-gradient(135deg, #2e59d9 0%, #4e73df 60%, #6f8ef0 100%);
+  background: linear-gradient(135deg, var(--publica-primary-hover) 0%, var(--publica-primary) 60%, #6f8ef0 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -117,7 +117,7 @@
   height: 8px;
   border-radius: 2px;
   transform: rotate(45deg);
-  background-color: #4e73df;
+  background-color: var(--publica-primary);
 }
 
 @keyframes welcomeFadeUp {

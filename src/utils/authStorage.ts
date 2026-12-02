@@ -1,23 +1,6 @@
-/**
- * Persistencia de la sesión autenticada.
- *
- * Se usa `sessionStorage` (no `localStorage`) para replicar la semántica de
- * `HttpContext.Session` del legado C#: la sesión muere al cerrar la pestaña/navegador
- * y no se comparte entre pestañas. Nunca se almacena la contraseña.
- */
+import type { SesionGuardada, UsuarioSesion } from '../services/authService';
 
-export interface UsuarioSesion {
-  idUsuario: number;
-  nombreUsuario: string;
-  nombreCompleto: string;
-  correo: string;
-  codigoEstado: string;
-}
-
-export interface SesionGuardada {
-  accessToken: string;
-  usuario: UsuarioSesion;
-}
+export type { SesionGuardada, UsuarioSesion };
 
 const STORAGE_KEY = 'publicasa.session';
 
@@ -46,35 +29,35 @@ export function isTokenExpired(token: string): boolean {
   return payload.exp * 1000 <= Date.now() + 10_000;
 }
 
-export function getSesion(): SesionGuardada | null {
+export function getStoredSession(): SesionGuardada | null {
   try {
     const raw = sessionStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
-    const sesion = JSON.parse(raw) as SesionGuardada;
-    if (!sesion?.accessToken || !sesion?.usuario || isTokenExpired(sesion.accessToken)) {
-      clearSesion();
+    const session = JSON.parse(raw) as SesionGuardada;
+    if (!session?.accessToken || !session?.usuario || isTokenExpired(session.accessToken)) {
+      clearStoredSession();
       return null;
     }
-    return sesion;
+    return session;
   } catch {
-    clearSesion();
+    clearStoredSession();
     return null;
   }
 }
 
 export function getAccessToken(): string | null {
-  return getSesion()?.accessToken ?? null;
+  return getStoredSession()?.accessToken ?? null;
 }
 
-export function saveSesion(sesion: SesionGuardada): void {
-  sessionStorage.setItem(STORAGE_KEY, JSON.stringify(sesion));
+export function saveStoredSession(session: SesionGuardada): void {
+  sessionStorage.setItem(STORAGE_KEY, JSON.stringify(session));
 }
 
-export function updateUsuarioSesion(usuario: UsuarioSesion): void {
-  const actual = getSesion();
-  if (actual) saveSesion({ ...actual, usuario });
+export function updateStoredSessionUser(usuario: UsuarioSesion): void {
+  const current = getStoredSession();
+  if (current) saveStoredSession({ ...current, usuario });
 }
 
-export function clearSesion(): void {
+export function clearStoredSession(): void {
   sessionStorage.removeItem(STORAGE_KEY);
 }

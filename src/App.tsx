@@ -8,6 +8,12 @@ import LoginIndex from './pages/Login/Index';
 import UsuariosIndex from './pages/Usuarios/Index';
 import UsuariosCreate from './pages/Usuarios/Create';
 import UsuariosEdit from './pages/Usuarios/Edit';
+import TareasIndex from './pages/Solicitudes/Tareas/Index';
+import TareasCreate from './pages/Solicitudes/Tareas/Create';
+import TareasEdit from './pages/Solicitudes/Tareas/Edit';
+import ReporteTareasUsuarioIndex from './pages/Reportes/Tareas/Index';
+import ReporteMontosMensualesIndex from './pages/Reportes/Solicitudes/Index';
+import SolicitudesIndex from './pages/Solicitudes/Index';
 
 export default function App() {
   return (
@@ -15,21 +21,21 @@ export default function App() {
       <AuthProvider>
         <BrowserRouter basename={import.meta.env.BASE_URL}>
           <Routes>
-            {/* Pública */}
+            {/* Ruta pública */}
             <Route path="/login" element={<LoginIndex />} />
 
-            {/* Privadas */}
+            {/* Rutas que requieren iniciar sesión */}
             <Route element={<ProtectedRoute />}>
               <Route element={<MainLayout />}>
                 <Route path="/" element={<BienvenidaIndex />} />
 
                 {/* Reportes */}
-                <Route path="/reportes/solicitudes" element={null} />
-                <Route path="/reportes/tareas" element={null} />
+                <Route path="/reportes/solicitudes" element={<ReporteMontosMensualesIndex />} />
+                <Route path="/reportes/tareas" element={<ReporteTareasUsuarioIndex />} />
                 <Route path="/reportes/tareas/por-solicitud" element={null} />
 
                 {/* Solicitudes */}
-                <Route path="/solicitudes" element={null} />
+                <Route path="/solicitudes" element={<SolicitudesIndex />} />
                 <Route path="/solicitudes/crear" element={null} />
                 <Route path="/solicitudes/editar/:id" element={null} />
                 <Route path="/solicitudes/:idSolicitud/desgloses" element={null} />
@@ -37,9 +43,14 @@ export default function App() {
                 <Route path="/solicitudes/:idSolicitud/desgloses/editar/:idDesglose" element={null} />
                 <Route path="/solicitudes/:idSolicitud/participaciones" element={null} />
                 <Route path="/solicitudes/:idSolicitud/participaciones/:idPropuesta" element={null} />
-                <Route path="/solicitudes/:idSolicitud/tareas" element={null} />
-                <Route path="/solicitudes/:idSolicitud/tareas/crear" element={null} />
-                <Route path="/solicitudes/:idSolicitud/tareas/editar/:idTarea" element={null} />
+
+                {/* Tareas de una solicitud */}
+                <Route path="/solicitudes/:idSolicitud/tareas" element={<TareasIndex />} />
+                <Route path="/solicitudes/:idSolicitud/tareas/crear" element={<TareasCreate />} />
+                <Route
+                  path="/solicitudes/:idSolicitud/tareas/editar/:idTarea"
+                  element={<TareasEdit />}
+                />
 
                 {/* Representantes */}
                 <Route path="/representantes" element={null} />

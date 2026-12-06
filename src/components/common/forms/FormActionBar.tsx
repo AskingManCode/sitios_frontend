@@ -7,6 +7,7 @@ interface FormActionBarProps {
   backAriaLabel?: string;
   saveTitle?: string;
   saveAriaLabel?: string;
+  saveDisabled?: boolean;
   saving?: boolean;
 }
 
@@ -20,6 +21,7 @@ export function FormActionBar({
   backAriaLabel = 'Regresar al listado',
   saveTitle = 'Guardar',
   saveAriaLabel = 'Guardar cambios',
+  saveDisabled = false,
   saving = false,
 }: FormActionBarProps) {
   return (
@@ -38,7 +40,7 @@ export function FormActionBar({
         className="btn btn-accion rounded-circle"
         aria-label={saveAriaLabel}
         title={saveTitle}
-        disabled={saving}
+        disabled={saving || saveDisabled}
       >
         {saving ? (
           <span className="spinner-border spinner-border-sm" role="status" aria-hidden="true" />

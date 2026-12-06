@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { Navigate, useParams } from 'react-router-dom';
 import {
   ActionIconButton,
   ConfirmDeleteModal,
@@ -11,7 +11,10 @@ import {
 } from '../../../components/common';
 import { useNotification } from '../../../context/NotificationContext';
 import { usePaginatedList } from '../../../hooks/usePaginatedList';
-import { useRouteNotification } from '../../../hooks/useRouteNotification';
+import {
+  createRouteNotificationState,
+  useRouteNotification,
+} from '../../../hooks/useRouteNotification';
 import {
   eliminarTarea,
   listarTareasPorSolicitud,
@@ -91,8 +94,10 @@ function ListadoTareas({ idSolicitud }: { idSolicitud: number }) {
     {
       key: 'acciones',
       header: 'Acciones',
+      headerClassName: 'text-center',
+      cellClassName: 'text-center',
       render: (tarea) => (
-        <div className="d-flex gap-2">
+        <div className="d-inline-flex gap-2">
           <ActionIconButton
             to={`/solicitudes/${idSolicitud}/tareas/editar/${tarea.idTarea}`}
             iconClass="bi-pencil-fill"
@@ -125,6 +130,7 @@ function ListadoTareas({ idSolicitud }: { idSolicitud: number }) {
           data={listado.items}
           rowKey={(tarea) => tarea.idTarea}
           loading={listado.isLoading}
+          loadingMessage="Cargando tareas..."
           emptyMessage="Esta solicitud no tiene tareas registradas."
         />
       </SectionCard>
@@ -135,6 +141,7 @@ function ListadoTareas({ idSolicitud }: { idSolicitud: number }) {
         totalItems={listado.totalItems}
         pageSize={listado.pageSize}
         onPageChange={listado.setCurrentPage}
+        ariaLabel="Paginación de tareas"
       />
 
       <ConfirmDeleteModal
@@ -155,9 +162,11 @@ export default function TareasIndex() {
 
   if (!Number.isSafeInteger(id) || id <= 0) {
     return (
-      <div className="alert alert-warning">
-        La solicitud indicada no es válida.
-      </div>
+      <Navigate
+        to="/solicitudes"
+        replace
+        state={createRouteNotificationState('La solicitud indicada no es válida.', 'Advertencia')}
+      />
     );
   }
 

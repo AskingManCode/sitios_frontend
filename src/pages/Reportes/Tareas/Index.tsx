@@ -107,7 +107,7 @@ export default function ReporteTareasUsuarioIndex() {
     <>
       <PageHeaderCard title="Reporte de tareas por usuario" />
 
-      <SectionCard title="Filtros del reporte" className="mb-4">
+      <SectionCard title="Filtros del reporte" headerVariant="divider" className="mb-4">
         <form onSubmit={generarReporte} noValidate>
           <div className="row g-3">
             <FormSelectField
@@ -151,7 +151,7 @@ export default function ReporteTareasUsuarioIndex() {
 
           <button
             type="submit"
-            className="btn btn-primary mt-3"
+            className="btn btn-sm btn-nuevo mt-3"
             disabled={generando || usuarios.length === 0}
           >
             {generando ? 'Generando...' : 'Generar reporte'}

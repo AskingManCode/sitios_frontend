@@ -66,3 +66,105 @@
 }
 
 .solicitudes-link-btn-primary:hover,
+.solicitudes-link-btn-primary:focus {
+  background-color: var(--publica-primary);
+  border-color: var(--publica-primary);
+  color: #ffffff;
+}
+
+/* Anchos de columnas de la tabla de Desgloses */
+.desgloses-table .col-mes {
+  width: 17%;
+}
+
+.desgloses-table .col-anio {
+  width: 12%;
+}
+
+.desgloses-table .col-monto {
+  width: 18%;
+}
+
+.desgloses-table .col-iva {
+  width: 16%;
+}
+
+.desgloses-table .col-total {
+  width: 18%;
+}
+
+.desgloses-table .col-acciones {
+  width: 19%;
+}
+
+@media (min-width: 768px) {
+  .desgloses-table .col-mes {
+    width: 13%;
+  }
+
+  .desgloses-table .col-anio {
+    width: 9%;
+  }
+
+  .desgloses-table .col-horas {
+    width: 10%;
+  }
+
+  .desgloses-table .col-monto {
+    width: 13%;
+  }
+
+  .desgloses-table .col-iva {
+    width: 13%;
+  }
+
+  .desgloses-table .col-total {
+    width: 14%;
+  }
+
+  .desgloses-table .col-porcentaje {
+    width: 12%;
+  }
+
+  .desgloses-table .col-acciones {
+    width: 16%;
+  }
+}
+
+@media (min-width: 992px) {
+  .desgloses-table .col-mes {
+    width: 11%;
+  }
+
+  .desgloses-table .col-anio {
+    width: 7%;
+  }
+
+  .desgloses-table .col-horas {
+    width: 8%;
+  }
+
+  .desgloses-table .col-monto {
+    width: 12%;
+  }
+
+  .desgloses-table .col-iva {
+    width: 11%;
+  }
+
+  .desgloses-table .col-total {
+    width: 13%;
+  }
+
+  .desgloses-table .col-porcentaje {
+    width: 10%;
+  }
+
+  .desgloses-table .col-observaciones {
+    width: 15%;
+  }
+
+  .desgloses-table .col-acciones {
+    width: 13%;
+  }
+}

@@ -17,6 +17,7 @@ import SolicitudesIndex from './pages/Solicitudes/Index';
 import SolicitudesCreate from './pages/Solicitudes/Create';
 import SolicitudesEdit from './pages/Solicitudes/Edit';
 import DesglosesIndex from './pages/Solicitudes/Desgloses/Index';
+import DesglosesCreate from './pages/Solicitudes/Desgloses/Create';
 
 export default function App() {
   return (
@@ -42,7 +43,10 @@ export default function App() {
                 <Route path="/solicitudes/crear" element={<SolicitudesCreate />} />
                 <Route path="/solicitudes/editar/:id" element={<SolicitudesEdit />} />
                 <Route path="/solicitudes/:idSolicitud/desgloses" element={<DesglosesIndex />} />
-                <Route path="/solicitudes/:idSolicitud/desgloses/crear" element={null} />
+                <Route
+                  path="/solicitudes/:idSolicitud/desgloses/crear"
+                  element={<DesglosesCreate />}
+                />
                 <Route path="/solicitudes/:idSolicitud/desgloses/editar/:idDesglose" element={null} />
                 <Route path="/solicitudes/:idSolicitud/participaciones" element={null} />
                 <Route path="/solicitudes/:idSolicitud/participaciones/:idPropuesta" element={null} />

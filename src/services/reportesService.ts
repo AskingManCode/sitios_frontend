@@ -77,3 +77,38 @@ export async function obtenerReporteMontosMensuales(
 
   return data;
 }
+export interface ReporteTareasSolicitudFiltros {
+  idSolicitud: number;
+  mes: number;
+  anio: number;
+}
+
+export interface TareaReporteSolicitud {
+  idTarea: number;
+  fecha: string;
+  usuario?: string | null;
+  descripcion: string;
+  horasInvertidas: number;
+}
+
+export interface ReporteTareasSolicitud {
+  solicitud: {
+    idSolicitud: number;
+    consecutivoOficio: string;
+    titulo: string;
+  };
+  periodo: PeriodoReporte;
+  totalHoras: number;
+  tareas: TareaReporteSolicitud[];
+}
+
+export async function obtenerReporteTareasSolicitud(
+  params: ReporteTareasSolicitudFiltros,
+  signal?: AbortSignal,
+): Promise<ReporteTareasSolicitud> {
+  const { data } = await apiClient.get<ReporteTareasSolicitud>('/reportes/tareas-solicitud', {
+    params,
+    signal,
+  });
+  return data;
+}

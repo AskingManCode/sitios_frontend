@@ -1,0 +1,183 @@
+import { useEffect, useState, type FormEvent } from 'react';
+import {
+  DataTable,
+  FormField,
+  FormSelectField,
+  PageHeaderCard,
+  SectionCard,
+  type DataTableColumn,
+} from '../../../components/common';
+import type { SelectOption } from '../../../components/common/forms/FormSelectField';
+import { useNotification } from '../../../context/NotificationContext';
+import {
+  obtenerReporteTareasSolicitud,
+  type ReporteTareasSolicitud,
+  type TareaReporteSolicitud,
+} from '../../../services/reportesService';
+import { listarSolicitudes } from '../../../services/solicitudesService';
+
+const meses = [
+  'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+  'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre',
+].map((label, indice) => ({ value: String(indice + 1), label }));
+
+const formatoHoras = new Intl.NumberFormat('es-CR', {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+
+export default function ReporteTareasSolicitudIndex() {
+  const { showMessage, notifyApiError } = useNotification();
+  const [solicitudes, setSolicitudes] = useState<SelectOption[]>([]);
+  const [idSolicitud, setIdSolicitud] = useState('');
+  const [mes, setMes] = useState('');
+  const [anio, setAnio] = useState(String(new Date().getFullYear()));
+  const [generando, setGenerando] = useState(false);
+  const [reporte, setReporte] = useState<ReporteTareasSolicitud | null>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    listarSolicitudes({ pagina: 1, limite: 100 }, controller.signal)
+      .then((respuesta) => {
+        if (controller.signal.aborted) return;
+        setSolicitudes(
+          (respuesta.items ?? []).map((solicitud) => ({
+            value: String(solicitud.idSolicitud),
+            label: `${solicitud.consecutivoOficio} - ${solicitud.titulo}`,
+          })),
+        );
+      })
+      .catch((error) => {
+        if (!controller.signal.aborted) {
+          notifyApiError(error, 'No se pudieron cargar las solicitudes.');
+        }
+      });
+
+    return () => controller.abort();
+  }, [notifyApiError]);
+
+  async function generarReporte(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (generando) return;
+
+    if (!idSolicitud || !mes || !/^[1-9]\d{3}$/.test(anio)) {
+      showMessage(
+        'Seleccione una solicitud, un mes e ingrese un año de cuatro dígitos.',
+        'Validación',
+      );
+      return;
+    }
+
+    setGenerando(true);
+    setReporte(null);
+
+    try {
+      setReporte(
+        await obtenerReporteTareasSolicitud({
+          idSolicitud: Number(idSolicitud),
+          mes: Number(mes),
+          anio: Number(anio),
+        }),
+      );
+    } catch (error) {
+      notifyApiError(error, 'No se pudo generar el reporte de tareas por solicitud.');
+    } finally {
+      setGenerando(false);
+    }
+  }
+
+  const columnas: DataTableColumn<TareaReporteSolicitud>[] = [
+    {
+      key: 'fecha',
+      header: 'Fecha',
+      render: (tarea) => tarea.fecha.slice(0, 10).split('-').reverse().join('/'),
+    },
+    { key: 'descripcion', header: 'Descripción', render: (tarea) => tarea.descripcion },
+    { key: 'usuario', header: 'Usuario', render: (tarea) => tarea.usuario || 'Sin asignar' },
+    {
+      key: 'horas',
+      header: 'Horas invertidas',
+      headerClassName: 'text-end',
+      cellClassName: 'text-end',
+      render: (tarea) => formatoHoras.format(tarea.horasInvertidas),
+    },
+  ];
+
+  const nombreMes = reporte ? meses[reporte.periodo.mes - 1]?.label ?? reporte.periodo.mes : '';
+
+  return (
+    <>
+      <PageHeaderCard title="Reporte de tareas por solicitud" />
+
+      <SectionCard title="Filtros del reporte" className="mb-4">
+        <form onSubmit={generarReporte} noValidate>
+          <div className="row g-3">
+            <FormSelectField
+              id="idSolicitud"
+              name="idSolicitud"
+              label="Solicitud"
+              value={idSolicitud}
+              onChange={(event) => setIdSolicitud(event.target.value)}
+              options={solicitudes}
+              placeholderOption="Seleccione una solicitud"
+              colClassName="col-md-4"
+              required
+              disabled={generando || solicitudes.length === 0}
+            />
+            <FormSelectField
+              id="mes"
+              name="mes"
+              label="Mes"
+              value={mes}
+              onChange={(event) => setMes(event.target.value)}
+              options={meses}
+              placeholderOption="Seleccione un mes"
+              colClassName="col-md-4"
+              required
+              disabled={generando}
+            />
+            <FormField
+              id="anio"
+              name="anio"
+              label="Año"
+              type="number"
+              value={anio}
+              onChange={(event) => setAnio(event.target.value)}
+              colClassName="col-md-4"
+              required
+              disabled={generando}
+            />
+          </div>
+
+          <button
+            type="submit"
+            className="btn btn-primary mt-3"
+            disabled={generando || solicitudes.length === 0}
+          >
+            {generando ? 'Generando...' : 'Generar reporte'}
+          </button>
+        </form>
+      </SectionCard>
+
+      {reporte && (
+        <SectionCard
+          title={`${reporte.solicitud.consecutivoOficio} - ${reporte.solicitud.titulo} · ${nombreMes} de ${reporte.periodo.anio}`}
+          bodyClassName="p-0"
+        >
+          <DataTable
+            columns={columnas}
+            data={reporte.tareas}
+            rowKey={(tarea) => tarea.idTarea}
+            fixedRows={0}
+            emptyMessage="No hay tareas para la solicitud y el período seleccionados."
+          />
+
+          <p className="text-end fw-bold border-top p-3 mb-0">
+            Total de horas invertidas: {formatoHoras.format(reporte.totalHoras)}
+          </p>
+        </SectionCard>
+      )}
+    </>
+  );
+}

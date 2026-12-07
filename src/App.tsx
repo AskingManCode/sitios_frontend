@@ -14,6 +14,13 @@ import TareasEdit from './pages/Solicitudes/Tareas/Edit';
 import ReporteTareasUsuarioIndex from './pages/Reportes/Tareas/Index';
 import ReporteMontosMensualesIndex from './pages/Reportes/Solicitudes/Index';
 import SolicitudesIndex from './pages/Solicitudes/Index';
+import ReporteTareasSolicitudIndex from './pages/Reportes/Tareas/ByRequest';
+import RepresentantesIndex from './pages/Representantes/Index';
+import RepresentantesCreate from './pages/Representantes/Create';
+import RepresentantesEdit from './pages/Representantes/Edit';
+import EstadosIndex from './pages/Estados/Index';
+import EstadosCreate from './pages/Estados/Create';
+import EstadosEdit from './pages/Estados/Edit';
 
 export default function App() {
   return (
@@ -32,7 +39,7 @@ export default function App() {
                 {/* Reportes */}
                 <Route path="/reportes/solicitudes" element={<ReporteMontosMensualesIndex />} />
                 <Route path="/reportes/tareas" element={<ReporteTareasUsuarioIndex />} />
-                <Route path="/reportes/tareas/por-solicitud" element={null} />
+                <Route path="/reportes/tareas/por-solicitud" element={<ReporteTareasSolicitudIndex />} />
 
                 {/* Solicitudes */}
                 <Route path="/solicitudes" element={<SolicitudesIndex />} />
@@ -53,14 +60,14 @@ export default function App() {
                 />
 
                 {/* Representantes */}
-                <Route path="/representantes" element={null} />
-                <Route path="/representantes/crear" element={null} />
-                <Route path="/representantes/editar/:id" element={null} />
+                <Route path="/representantes" element={<RepresentantesIndex />} />
+                <Route path="/representantes/crear" element={<RepresentantesCreate />} />
+                <Route path="/representantes/editar/:id" element={<RepresentantesEdit />} />
 
                 {/* Estados */}
-                <Route path="/estados" element={null} />
-                <Route path="/estados/crear" element={null} />
-                <Route path="/estados/editar/:id" element={null} />
+                <Route path="/estados" element={<EstadosIndex />} />
+                <Route path="/estados/crear" element={<EstadosCreate />} />
+                <Route path="/estados/editar/:id" element={<EstadosEdit />} />
 
                 {/* Usuarios */}
                 <Route path="/usuarios" element={<UsuariosIndex />} />

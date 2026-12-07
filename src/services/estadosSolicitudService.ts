@@ -20,7 +20,7 @@ export async function listarEstadosSolicitudPaginado(
 ): Promise<PaginatedResponse<EstadoSolicitudApi>> {
   const { data } = await apiClient.get<
     EstadoSolicitudApi[] | PaginatedResponse<EstadoSolicitudApi>
-  >('/estados-solicitud', { params, signal });
+  >('/catalogos/estados-solicitud/paginado', { params, signal });
   return aRespuestaPaginada(data, params);
 }
 
@@ -29,7 +29,7 @@ export async function obtenerEstadoSolicitud(
   signal?: AbortSignal,
 ): Promise<EstadoSolicitudApi> {
   const { data } = await apiClient.get<EstadoSolicitudApi>(
-    `/estados-solicitud/${encodeURIComponent(codigoEstado)}`,
+    `/catalogos/estados-solicitud/${encodeURIComponent(codigoEstado)}`,
     { signal },
   );
   return data;
@@ -38,7 +38,7 @@ export async function obtenerEstadoSolicitud(
 export async function crearEstadoSolicitud(
   payload: EstadoSolicitudApi,
 ): Promise<EstadoSolicitudApi> {
-  const { data } = await apiClient.post<EstadoSolicitudApi>('/estados-solicitud', payload);
+  const { data } = await apiClient.post<EstadoSolicitudApi>('/catalogos/estados-solicitud', payload);
   return data;
 }
 
@@ -47,12 +47,12 @@ export async function actualizarEstadoSolicitud(
   payload: Pick<EstadoSolicitudApi, 'nombre'>,
 ): Promise<EstadoSolicitudApi> {
   const { data } = await apiClient.put<EstadoSolicitudApi>(
-    `/estados-solicitud/${encodeURIComponent(codigoEstado)}`,
+    `/catalogos/estados-solicitud/${encodeURIComponent(codigoEstado)}`,
     payload,
   );
   return data;
 }
 
 export async function eliminarEstadoSolicitud(codigoEstado: string): Promise<void> {
-  await apiClient.delete(`/estados-solicitud/${encodeURIComponent(codigoEstado)}`);
+  await apiClient.delete(`/catalogos/estados-solicitud/${encodeURIComponent(codigoEstado)}`);
 }

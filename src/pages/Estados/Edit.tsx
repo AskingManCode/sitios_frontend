@@ -44,6 +44,11 @@ function FormularioEditarEstado({ codigoEstado }: { codigoEstado: string }) {
       return;
     }
 
+    if (nombre.trim().length < 2 || nombre.trim().length > 50) {
+      showMessage('El nombre debe tener entre 2 y 50 caracteres.', 'Validación');
+      return;
+    }
+
     setGuardando(true);
     try {
       await actualizarEstadoSolicitud(codigoEstado, { nombre: nombre.trim() });
@@ -91,7 +96,7 @@ function FormularioEditarEstado({ codigoEstado }: { codigoEstado: string }) {
               name="nombre"
               label="Nombre"
               required
-              maxLength={100}
+              maxLength={50}
               value={nombre}
               onChange={(event) => setNombre(event.target.value)}
               disabled={guardando}

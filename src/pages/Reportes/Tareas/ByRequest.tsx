@@ -21,6 +21,16 @@ const meses = [
   'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre',
 ].map((label, indice) => ({ value: String(indice + 1), label }));
 
+function nombreUsuario(tarea: TareaReporteSolicitud): string {
+  if (typeof tarea.usuario === 'string' && tarea.usuario) return tarea.usuario;
+  if (tarea.usuario && typeof tarea.usuario === 'object' && tarea.usuario.nombreCompleto) {
+    return tarea.usuario.nombreCompleto;
+  }
+  if (tarea.nombreUsuario) return tarea.nombreUsuario;
+  if (tarea.idUsuario) return `Usuario ${tarea.idUsuario}`;
+  return 'Sin asignar';
+}
+
 const formatoHoras = new Intl.NumberFormat('es-CR', {
   minimumFractionDigits: 2,
   maximumFractionDigits: 2,
@@ -34,6 +44,7 @@ export default function ReporteTareasSolicitudIndex() {
   const [anio, setAnio] = useState(String(new Date().getFullYear()));
   const [generando, setGenerando] = useState(false);
   const [reporte, setReporte] = useState<ReporteTareasSolicitud | null>(null);
+  const [tituloReporte, setTituloReporte] = useState('');
 
   useEffect(() => {
     const controller = new AbortController();
@@ -72,6 +83,10 @@ export default function ReporteTareasSolicitudIndex() {
     setGenerando(true);
     setReporte(null);
 
+    const etiquetaSolicitud =
+      solicitudes.find((opcion) => opcion.value === idSolicitud)?.label ?? 'Solicitud';
+    const etiquetaMes = meses.find((opcion) => opcion.value === mes)?.label ?? mes;
+
     try {
       setReporte(
         await obtenerReporteTareasSolicitud({
@@ -80,6 +95,7 @@ export default function ReporteTareasSolicitudIndex() {
           anio: Number(anio),
         }),
       );
+      setTituloReporte(`${etiquetaSolicitud} · ${etiquetaMes} de ${anio}`);
     } catch (error) {
       notifyApiError(error, 'No se pudo generar el reporte de tareas por solicitud.');
     } finally {
@@ -94,7 +110,7 @@ export default function ReporteTareasSolicitudIndex() {
       render: (tarea) => tarea.fecha.slice(0, 10).split('-').reverse().join('/'),
     },
     { key: 'descripcion', header: 'Descripción', render: (tarea) => tarea.descripcion },
-    { key: 'usuario', header: 'Usuario', render: (tarea) => tarea.usuario || 'Sin asignar' },
+    { key: 'usuario', header: 'Usuario', render: nombreUsuario },
     {
       key: 'horas',
       header: 'Horas invertidas',
@@ -104,7 +120,9 @@ export default function ReporteTareasSolicitudIndex() {
     },
   ];
 
-  const nombreMes = reporte ? meses[reporte.periodo.mes - 1]?.label ?? reporte.periodo.mes : '';
+  const tareas = reporte?.tareas ?? [];
+  const totalHoras =
+    reporte?.totalHoras ?? tareas.reduce((suma, tarea) => suma + Number(tarea.horasInvertidas || 0), 0);
 
   return (
     <>
@@ -162,19 +180,19 @@ export default function ReporteTareasSolicitudIndex() {
 
       {reporte && (
         <SectionCard
-          title={`${reporte.solicitud.consecutivoOficio} - ${reporte.solicitud.titulo} · ${nombreMes} de ${reporte.periodo.anio}`}
+          title={tituloReporte}
           bodyClassName="p-0"
         >
           <DataTable
             columns={columnas}
-            data={reporte.tareas}
+            data={tareas}
             rowKey={(tarea) => tarea.idTarea}
             fixedRows={0}
             emptyMessage="No hay tareas para la solicitud y el período seleccionados."
           />
 
           <p className="text-end fw-bold border-top p-3 mb-0">
-            Total de horas invertidas: {formatoHoras.format(reporte.totalHoras)}
+            Total de horas invertidas: {formatoHoras.format(totalHoras)}
           </p>
         </SectionCard>
       )}

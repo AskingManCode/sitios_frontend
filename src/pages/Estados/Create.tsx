@@ -34,8 +34,16 @@ export default function EstadosCreate() {
       return;
     }
 
-    if (/\s/.test(codigoEstado)) {
-      showMessage('El código no puede contener espacios.', 'Validación');
+    if (!/^[A-Z_]{2,20}$/.test(codigoEstado)) {
+      showMessage(
+        'El código debe tener entre 2 y 20 caracteres, solo letras sin tildes o guion bajo.',
+        'Validación',
+      );
+      return;
+    }
+
+    if (nombre.length < 2 || nombre.length > 50) {
+      showMessage('El nombre debe tener entre 2 y 50 caracteres.', 'Validación');
       return;
     }
 
@@ -80,7 +88,7 @@ export default function EstadosCreate() {
               name="nombre"
               label="Nombre"
               required
-              maxLength={100}
+              maxLength={50}
               value={formData.nombre}
               onChange={handleChange}
               disabled={guardando}

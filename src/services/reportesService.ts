@@ -86,19 +86,21 @@ export interface ReporteTareasSolicitudFiltros {
 export interface TareaReporteSolicitud {
   idTarea: number;
   fecha: string;
-  usuario?: string | null;
+  idUsuario?: number | null;
+  usuario?: string | { nombreCompleto?: string } | null;
+  nombreUsuario?: string | null;
   descripcion: string;
   horasInvertidas: number;
 }
 
 export interface ReporteTareasSolicitud {
-  solicitud: {
+  solicitud?: {
     idSolicitud: number;
     consecutivoOficio: string;
     titulo: string;
   };
-  periodo: PeriodoReporte;
-  totalHoras: number;
+  periodo?: PeriodoReporte;
+  totalHoras?: number;
   tareas: TareaReporteSolicitud[];
 }
 

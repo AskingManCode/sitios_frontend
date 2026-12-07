@@ -23,7 +23,7 @@ export async function listarRepresentantesPaginado(
   signal?: AbortSignal,
 ): Promise<PaginatedResponse<RepresentanteApi>> {
   const { data } = await apiClient.get<RepresentanteApi[] | PaginatedResponse<RepresentanteApi>>(
-    '/representantes',
+    '/representantes/paginado',
     { params, signal },
   );
   return aRespuestaPaginada(data, params);

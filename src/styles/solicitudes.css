@@ -1,0 +1,68 @@
+/* Anchos de columnas y acciones de la tabla de Solicitudes */
+.solicitudes-table .col-oficio {
+  width: 15%;
+}
+
+.solicitudes-table .col-titulo {
+  width: 26%;
+}
+
+.solicitudes-table .col-estado {
+  width: 17%;
+}
+
+.solicitudes-table .col-acciones {
+  width: 42%;
+}
+
+@media (min-width: 992px) {
+  .solicitudes-table .col-oficio {
+    width: 12%;
+  }
+
+  .solicitudes-table .col-titulo {
+    width: 18%;
+  }
+
+  .solicitudes-table .col-representante {
+    width: 14%;
+  }
+
+  .solicitudes-table .col-estado {
+    width: 10%;
+  }
+
+  .solicitudes-table .col-fecha {
+    width: 10%;
+  }
+
+  .solicitudes-table .col-acciones {
+    width: 26%;
+  }
+}
+
+/* Botones de enlace en filas con semáforo: fondo opaco para mantener contraste */
+.solicitudes-link-btn {
+  padding: 0.2rem 0.45rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.3;
+  background-color: #ffffff;
+  border: 1px solid #ced4da;
+  color: #3a3b45;
+  white-space: nowrap;
+}
+
+.solicitudes-link-btn:hover,
+.solicitudes-link-btn:focus {
+  background-color: #3a3b45;
+  border-color: #3a3b45;
+  color: #ffffff;
+}
+
+.solicitudes-link-btn-primary {
+  border-color: var(--publica-primary);
+  color: var(--publica-primary);
+}
+
+.solicitudes-link-btn-primary:hover,

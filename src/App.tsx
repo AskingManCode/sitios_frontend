@@ -15,6 +15,7 @@ import ReporteTareasUsuarioIndex from './pages/Reportes/Tareas/Index';
 import ReporteMontosMensualesIndex from './pages/Reportes/Solicitudes/Index';
 import SolicitudesIndex from './pages/Solicitudes/Index';
 import SolicitudesCreate from './pages/Solicitudes/Create';
+import SolicitudesEdit from './pages/Solicitudes/Edit';
 
 export default function App() {
   return (
@@ -38,7 +39,7 @@ export default function App() {
                 {/* Solicitudes */}
                 <Route path="/solicitudes" element={<SolicitudesIndex />} />
                 <Route path="/solicitudes/crear" element={<SolicitudesCreate />} />
-                <Route path="/solicitudes/editar/:id" element={null} />
+                <Route path="/solicitudes/editar/:id" element={<SolicitudesEdit />} />
                 <Route path="/solicitudes/:idSolicitud/desgloses" element={null} />
                 <Route path="/solicitudes/:idSolicitud/desgloses/crear" element={null} />
                 <Route path="/solicitudes/:idSolicitud/desgloses/editar/:idDesglose" element={null} />

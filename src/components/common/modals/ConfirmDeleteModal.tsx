@@ -3,7 +3,7 @@ import { Button, Modal } from 'react-bootstrap';
 interface ConfirmDeleteModalProps {
   show: boolean;
   title?: string;
-  message: string;
+  message?: string;
   itemLabel?: string;
   warningText?: string;
   confirmLabel?: string;
@@ -13,6 +13,8 @@ interface ConfirmDeleteModalProps {
   onConfirm: () => void;
 }
 
+const DEFAULT_DELETE_MESSAGE = '¿Realmente desea eliminar el elemento seleccionado?';
+
 /**
  * Modal neutro reutilizable para confirmar la eliminación de un registro,
  * siguiendo la misma estética neutra y sin iconos que `MessageModal`.
@@ -20,11 +22,11 @@ interface ConfirmDeleteModalProps {
 export function ConfirmDeleteModal({
   show,
   title = 'Confirmar Eliminación',
-  message,
+  message = DEFAULT_DELETE_MESSAGE,
   itemLabel,
   warningText = 'Esta acción no se puede deshacer.',
-  confirmLabel = 'Eliminar',
-  cancelLabel = 'Cancelar',
+  confirmLabel = 'Si',
+  cancelLabel = 'No',
   loading = false,
   onCancel,
   onConfirm,

@@ -9,7 +9,7 @@ import {
 } from '../../services/representantesService';
 
 export default function RepresentantesCreate() {
-  const { notifyApiError } = useNotification();
+  const { showMessage, notifyApiError } = useNotification();
   const navigate = useNavigate();
   const [guardando, setGuardando] = useState(false);
   const [formData, setFormData] = useState<RepresentantePayload>({ nombre: '', email: '' });
@@ -22,6 +22,11 @@ export default function RepresentantesCreate() {
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (guardando) return;
+
+    if (!formData.nombre.trim() || !formData.email.trim()) {
+      showMessage('Complete todos los campos obligatorios marcados con *.', 'Validación');
+      return;
+    }
 
     setGuardando(true);
     try {

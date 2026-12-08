@@ -13,7 +13,7 @@ import { getApiErrorMessage, getApiErrorTitle } from '../../utils/apiError';
 export default function EstadosEdit() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { notifyApiError } = useNotification();
+  const { showMessage, notifyApiError } = useNotification();
 
   const codigoEstado = id?.trim() ?? '';
 
@@ -72,6 +72,11 @@ export default function EstadosEdit() {
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (cargando || guardando) return;
+
+    if (!formData.nombre.trim()) {
+      showMessage('Complete todos los campos obligatorios marcados con *.', 'Validación');
+      return;
+    }
 
     setGuardando(true);
     try {

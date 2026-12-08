@@ -37,7 +37,7 @@ const formatoHoras = new Intl.NumberFormat('es-CR', {
 });
 
 export default function ReporteTareasSolicitudIndex() {
-  const { notifyApiError } = useNotification();
+  const { showMessage, notifyApiError } = useNotification();
   const [solicitudes, setSolicitudes] = useState<SelectOption[]>([]);
   const [idSolicitud, setIdSolicitud] = useState('');
   const [mes, setMes] = useState('');
@@ -71,6 +71,11 @@ export default function ReporteTareasSolicitudIndex() {
   async function generarReporte(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (generando) return;
+
+    if (!idSolicitud || !mes || !anio.trim()) {
+      showMessage('Complete todos los campos obligatorios marcados con *.', 'Validación');
+      return;
+    }
 
     setGenerando(true);
     setReporte(null);

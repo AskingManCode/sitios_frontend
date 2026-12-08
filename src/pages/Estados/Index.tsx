@@ -108,6 +108,8 @@ export default function EstadosIndex() {
       <PaginationBar
         currentPage={listado.currentPage}
         totalPages={listado.totalPages}
+        totalItems={listado.totalItems}
+        pageSize={REGISTROS_POR_PAGINA}
         onPageChange={listado.setCurrentPage}
         ariaLabel="Paginación de estados"
       />

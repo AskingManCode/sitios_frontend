@@ -1,5 +1,4 @@
 import { apiClient } from './apiClient';
-import { aRespuestaPaginada } from './listado';
 import type { PaginatedResponse, PaginationParams } from './pagination';
 
 export interface RepresentanteApi {
@@ -22,11 +21,11 @@ export async function listarRepresentantesPaginado(
   params: PaginationParams,
   signal?: AbortSignal,
 ): Promise<PaginatedResponse<RepresentanteApi>> {
-  const { data } = await apiClient.get<RepresentanteApi[] | PaginatedResponse<RepresentanteApi>>(
+  const { data } = await apiClient.get<PaginatedResponse<RepresentanteApi>>(
     '/representantes/paginado',
     { params, signal },
   );
-  return aRespuestaPaginada(data, params);
+  return data;
 }
 
 export async function obtenerRepresentantePorId(

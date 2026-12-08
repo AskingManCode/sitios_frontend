@@ -1,5 +1,4 @@
 import { apiClient } from './apiClient';
-import { aRespuestaPaginada } from './listado';
 import type { PaginatedResponse, PaginationParams } from './pagination';
 
 export interface EstadoSolicitudApi {
@@ -18,10 +17,11 @@ export async function listarEstadosSolicitudPaginado(
   params: PaginationParams,
   signal?: AbortSignal,
 ): Promise<PaginatedResponse<EstadoSolicitudApi>> {
-  const { data } = await apiClient.get<
-    EstadoSolicitudApi[] | PaginatedResponse<EstadoSolicitudApi>
-  >('/catalogos/estados-solicitud/paginado', { params, signal });
-  return aRespuestaPaginada(data, params);
+  const { data } = await apiClient.get<PaginatedResponse<EstadoSolicitudApi>>(
+    '/catalogos/estados-solicitud/paginado',
+    { params, signal },
+  );
+  return data;
 }
 
 export async function obtenerEstadoSolicitud(

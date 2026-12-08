@@ -177,16 +177,16 @@ function ListadoDesgloses({ idSolicitud }: { idSolicitud: number }) {
         headerClassName: 'text-center col-acciones',
         cellClassName: 'text-center',
         render: (desglose) => (
-          <div className="d-inline-flex justify-content-center gap-1">
+          <div className="d-inline-flex justify-content-center gap-2">
             <ActionIconButton
               to={`/solicitudes/${idSolicitud}/desgloses/editar/${desglose.idDesglose}`}
               iconClass="bi-pencil-fill"
-              title="Editar desglose"
+              title="Editar"
               ariaLabel={`Editar desglose ${obtenerNombreMes(desglose.mes)} ${desglose.anio}`}
             />
             <ActionIconButton
               iconClass="bi-trash-fill"
-              title="Eliminar desglose"
+              title="Eliminar"
               ariaLabel={`Eliminar desglose ${obtenerNombreMes(desglose.mes)} ${desglose.anio}`}
               onClick={() => setDesgloseAEliminar(desglose)}
             />

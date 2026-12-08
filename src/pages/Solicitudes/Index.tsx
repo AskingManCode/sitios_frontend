@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
 import {
   ActionIconButton,
   ConfirmDeleteModal,
@@ -117,30 +116,28 @@ export default function SolicitudesIndex() {
         headerClassName: 'text-center col-acciones',
         cellClassName: 'text-center',
         render: (solicitud) => (
-          <div className="d-inline-flex flex-wrap justify-content-center align-items-center gap-1">
-            <Link
+          <div className="d-inline-flex justify-content-center align-items-center gap-2">
+            <ActionIconButton
               to={`/solicitudes/${solicitud.idSolicitud}/desgloses`}
-              className="btn btn-sm solicitudes-link-btn"
-              aria-label={`Desglose de ${solicitud.consecutivoOficio}`}
-            >
-              Desglose
-            </Link>
-            <Link
+              iconClass="bi-calculator-fill"
+              title="Desglose"
+              ariaLabel={`Desglose de ${solicitud.consecutivoOficio}`}
+            />
+            <ActionIconButton
               to={`/solicitudes/${solicitud.idSolicitud}/tareas`}
-              className="btn btn-sm solicitudes-link-btn solicitudes-link-btn-primary"
-              aria-label={`Tareas de ${solicitud.consecutivoOficio}`}
-            >
-              Tareas
-            </Link>
+              iconClass="bi-list-check"
+              title="Tareas"
+              ariaLabel={`Tareas de ${solicitud.consecutivoOficio}`}
+            />
             <ActionIconButton
               to={`/solicitudes/editar/${solicitud.idSolicitud}`}
               iconClass="bi-pencil-fill"
-              title="Editar solicitud"
+              title="Editar"
               ariaLabel={`Editar ${solicitud.consecutivoOficio}`}
             />
             <ActionIconButton
               iconClass="bi-trash-fill"
-              title="Eliminar solicitud"
+              title="Eliminar"
               ariaLabel={`Eliminar ${solicitud.consecutivoOficio}`}
               onClick={() => setSolicitudAEliminar(solicitud)}
             />

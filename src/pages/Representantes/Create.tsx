@@ -7,10 +7,9 @@ import {
   crearRepresentante,
   type RepresentantePayload,
 } from '../../services/representantesService';
-import { validarRepresentante } from '../../utils/validarRepresentante';
 
 export default function RepresentantesCreate() {
-  const { showMessage, notifyApiError } = useNotification();
+  const { notifyApiError } = useNotification();
   const navigate = useNavigate();
   const [guardando, setGuardando] = useState(false);
   const [formData, setFormData] = useState<RepresentantePayload>({ nombre: '', email: '' });
@@ -23,12 +22,6 @@ export default function RepresentantesCreate() {
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (guardando) return;
-
-    const error = validarRepresentante(formData);
-    if (error) {
-      showMessage(error, 'Validación');
-      return;
-    }
 
     setGuardando(true);
     try {

@@ -10,7 +10,7 @@ import {
 import { isApiRequestCanceled } from '../../utils/apiError';
 
 function FormularioEditarEstado({ codigoEstado }: { codigoEstado: string }) {
-  const { showMessage, notifyApiError } = useNotification();
+  const { notifyApiError } = useNotification();
   const navigate = useNavigate();
   const [nombre, setNombre] = useState<string | null>(null);
   const [cargando, setCargando] = useState(true);
@@ -38,16 +38,6 @@ function FormularioEditarEstado({ codigoEstado }: { codigoEstado: string }) {
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (nombre === null || guardando) return;
-
-    if (!nombre.trim()) {
-      showMessage('Complete todos los campos obligatorios marcados con *.', 'Validación');
-      return;
-    }
-
-    if (nombre.trim().length < 2 || nombre.trim().length > 50) {
-      showMessage('El nombre debe tener entre 2 y 50 caracteres.', 'Validación');
-      return;
-    }
 
     setGuardando(true);
     try {

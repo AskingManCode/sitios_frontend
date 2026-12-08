@@ -9,10 +9,9 @@ import {
   type RepresentantePayload,
 } from '../../services/representantesService';
 import { isApiRequestCanceled } from '../../utils/apiError';
-import { validarRepresentante } from '../../utils/validarRepresentante';
 
 function FormularioEditarRepresentante({ idRepresentante }: { idRepresentante: number }) {
-  const { showMessage, notifyApiError } = useNotification();
+  const { notifyApiError } = useNotification();
   const navigate = useNavigate();
   const [formData, setFormData] = useState<RepresentantePayload | null>(null);
   const [cargando, setCargando] = useState(true);
@@ -46,12 +45,6 @@ function FormularioEditarRepresentante({ idRepresentante }: { idRepresentante: n
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!formData || guardando) return;
-
-    const error = validarRepresentante(formData);
-    if (error) {
-      showMessage(error, 'Validación');
-      return;
-    }
 
     setGuardando(true);
     try {

@@ -9,7 +9,7 @@ import {
 } from '../../services/estadosSolicitudService';
 
 export default function EstadosCreate() {
-  const { showMessage, notifyApiError } = useNotification();
+  const { notifyApiError } = useNotification();
   const navigate = useNavigate();
   const [guardando, setGuardando] = useState(false);
   const [formData, setFormData] = useState<EstadoSolicitudApi>({ codigoEstado: '', nombre: '' });
@@ -28,24 +28,6 @@ export default function EstadosCreate() {
 
     const codigoEstado = formData.codigoEstado.trim();
     const nombre = formData.nombre.trim();
-
-    if (!codigoEstado || !nombre) {
-      showMessage('Complete todos los campos obligatorios marcados con *.', 'Validación');
-      return;
-    }
-
-    if (!/^[A-Z_]{2,20}$/.test(codigoEstado)) {
-      showMessage(
-        'El código debe tener entre 2 y 20 caracteres, solo letras sin tildes o guion bajo.',
-        'Validación',
-      );
-      return;
-    }
-
-    if (nombre.length < 2 || nombre.length > 50) {
-      showMessage('El nombre debe tener entre 2 y 50 caracteres.', 'Validación');
-      return;
-    }
 
     setGuardando(true);
     try {

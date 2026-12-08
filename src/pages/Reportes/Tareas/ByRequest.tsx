@@ -37,7 +37,7 @@ const formatoHoras = new Intl.NumberFormat('es-CR', {
 });
 
 export default function ReporteTareasSolicitudIndex() {
-  const { showMessage, notifyApiError } = useNotification();
+  const { notifyApiError } = useNotification();
   const [solicitudes, setSolicitudes] = useState<SelectOption[]>([]);
   const [idSolicitud, setIdSolicitud] = useState('');
   const [mes, setMes] = useState('');
@@ -71,14 +71,6 @@ export default function ReporteTareasSolicitudIndex() {
   async function generarReporte(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (generando) return;
-
-    if (!idSolicitud || !mes || !/^[1-9]\d{3}$/.test(anio)) {
-      showMessage(
-        'Seleccione una solicitud, un mes e ingrese un año de cuatro dígitos.',
-        'Validación',
-      );
-      return;
-    }
 
     setGenerando(true);
     setReporte(null);

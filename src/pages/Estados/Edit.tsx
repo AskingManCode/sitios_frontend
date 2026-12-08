@@ -1,47 +1,82 @@
-import { useEffect, useState, type FormEvent } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
 import { FormActionBar, FormField, PageHeaderCard, SectionCard } from '../../components/common';
 import { useNotification } from '../../context/NotificationContext';
 import { createRouteNotificationState } from '../../hooks/useRouteNotification';
 import {
   actualizarEstadoSolicitud,
   obtenerEstadoSolicitud,
+  type EstadoSolicitudApi,
 } from '../../services/estadosSolicitudService';
-import { isApiRequestCanceled } from '../../utils/apiError';
+import { getApiErrorMessage, getApiErrorTitle } from '../../utils/apiError';
 
-function FormularioEditarEstado({ codigoEstado }: { codigoEstado: string }) {
-  const { notifyApiError } = useNotification();
+export default function EstadosEdit() {
+  const { id } = useParams();
   const navigate = useNavigate();
-  const [nombre, setNombre] = useState<string | null>(null);
+  const { notifyApiError } = useNotification();
+
+  const codigoEstado = id?.trim() ?? '';
+
   const [cargando, setCargando] = useState(true);
   const [guardando, setGuardando] = useState(false);
 
-  useEffect(() => {
-    const controller = new AbortController();
+  const [formData, setFormData] = useState<EstadoSolicitudApi>({
+    codigoEstado,
+    nombre: '',
+  });
 
-    obtenerEstadoSolicitud(codigoEstado, controller.signal)
+  useEffect(() => {
+    if (!codigoEstado) {
+      navigate('/estados', {
+        replace: true,
+        state: createRouteNotificationState('Código de estado inválido.', 'Advertencia'),
+      });
+      return;
+    }
+
+    let cancelled = false;
+    setCargando(true);
+
+    obtenerEstadoSolicitud(codigoEstado)
       .then((estado) => {
-        if (!controller.signal.aborted) setNombre(estado.nombre ?? '');
+        if (cancelled) return;
+        setFormData({
+          codigoEstado: estado.codigoEstado ?? codigoEstado,
+          nombre: estado.nombre ?? '',
+        });
       })
       .catch((error) => {
-        if (!controller.signal.aborted && !isApiRequestCanceled(error)) {
-          notifyApiError(error, 'No se pudo cargar el estado.');
-        }
+        if (cancelled) return;
+        navigate('/estados', {
+          replace: true,
+          state: createRouteNotificationState(
+            getApiErrorMessage(error, 'Estado no encontrado.'),
+            getApiErrorTitle(error),
+          ),
+        });
       })
       .finally(() => {
-        if (!controller.signal.aborted) setCargando(false);
+        if (!cancelled) setCargando(false);
       });
 
-    return () => controller.abort();
-  }, [codigoEstado, notifyApiError]);
+    return () => {
+      cancelled = true;
+    };
+  }, [codigoEstado, navigate]);
+
+  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = event.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+  };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (nombre === null || guardando) return;
+    if (cargando || guardando) return;
 
     setGuardando(true);
     try {
-      await actualizarEstadoSolicitud(codigoEstado, { nombre: nombre.trim() });
+      await actualizarEstadoSolicitud(codigoEstado, { nombre: formData.nombre.trim() });
+
       navigate('/estados', {
         state: createRouteNotificationState('Estado actualizado correctamente.', 'Éxito'),
       });
@@ -51,60 +86,44 @@ function FormularioEditarEstado({ codigoEstado }: { codigoEstado: string }) {
     }
   };
 
-  if (cargando) {
-    return <p role="status">Cargando estado...</p>;
-  }
-
-  if (nombre === null) {
-    return <Link to="/estados">Volver al listado de estados</Link>;
-  }
-
   return (
     <>
       <PageHeaderCard>
-        <FormActionBar
-          backTo="/estados"
-          formId="formEstado"
-          saveAriaLabel="Guardar cambios del estado"
-          saving={guardando}
-        />
+        <FormActionBar backTo="/estados" formId="formEditEstado" saving={guardando} />
       </PageHeaderCard>
 
-      <SectionCard title="Formulario Estado" headerVariant="divider" bodyClassName="p-4">
-        <form id="formEstado" onSubmit={handleSubmit} noValidate>
-          <div className="row g-3">
-            <FormField
-              id="codigoEstado"
-              name="codigoEstado"
-              label="Código"
-              value={codigoEstado}
-              onChange={() => undefined}
-              readOnly
-            />
-            <FormField
-              id="nombre"
-              name="nombre"
-              label="Nombre"
-              required
-              maxLength={50}
-              value={nombre}
-              onChange={(event) => setNombre(event.target.value)}
-              disabled={guardando}
-            />
+      <SectionCard title="Editar Estado" headerVariant="divider" bodyClassName="p-4">
+        {cargando ? (
+          <div className="text-center py-4 text-muted">
+            <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true" />
+            Cargando datos del estado...
           </div>
-        </form>
+        ) : (
+          <form id="formEditEstado" onSubmit={handleSubmit} noValidate>
+            <div className="row g-3">
+              <FormField
+                id="codigoEstado"
+                name="codigoEstado"
+                label="Código"
+                value={formData.codigoEstado}
+                onChange={handleChange}
+                readOnly
+              />
+
+              <FormField
+                id="nombre"
+                name="nombre"
+                label="Nombre"
+                required
+                maxLength={50}
+                value={formData.nombre}
+                onChange={handleChange}
+                disabled={guardando}
+              />
+            </div>
+          </form>
+        )}
       </SectionCard>
     </>
   );
-}
-
-export default function EstadosEdit() {
-  const { id } = useParams();
-  const codigoEstado = id?.trim() ?? '';
-
-  if (!codigoEstado) {
-    return <div className="alert alert-warning">El estado indicado no es válido.</div>;
-  }
-
-  return <FormularioEditarEstado key={codigoEstado} codigoEstado={codigoEstado} />;
 }

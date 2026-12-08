@@ -1,5 +1,5 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { FormActionBar, FormField, PageHeaderCard, SectionCard } from '../../components/common';
 import { useNotification } from '../../context/NotificationContext';
 import { createRouteNotificationState } from '../../hooks/useRouteNotification';
@@ -8,43 +8,73 @@ import {
   obtenerRepresentantePorId,
   type RepresentantePayload,
 } from '../../services/representantesService';
-import { isApiRequestCanceled } from '../../utils/apiError';
+import { getApiErrorMessage, getApiErrorTitle } from '../../utils/apiError';
 
-function FormularioEditarRepresentante({ idRepresentante }: { idRepresentante: number }) {
-  const { notifyApiError } = useNotification();
+export default function RepresentantesEdit() {
+  const { id } = useParams();
   const navigate = useNavigate();
-  const [formData, setFormData] = useState<RepresentantePayload | null>(null);
+  const { notifyApiError } = useNotification();
+
+  const idRepresentante = Number(id);
+
   const [cargando, setCargando] = useState(true);
   const [guardando, setGuardando] = useState(false);
 
-  useEffect(() => {
-    const controller = new AbortController();
+  const [formData, setFormData] = useState<RepresentantePayload>({
+    nombre: '',
+    email: '',
+  });
 
-    obtenerRepresentantePorId(idRepresentante, controller.signal)
+  useEffect(() => {
+    if (!Number.isInteger(idRepresentante) || idRepresentante <= 0) {
+      navigate('/representantes', {
+        replace: true,
+        state: createRouteNotificationState(
+          'Identificador de representante inválido.',
+          'Advertencia',
+        ),
+      });
+      return;
+    }
+
+    let cancelled = false;
+    setCargando(true);
+
+    obtenerRepresentantePorId(idRepresentante)
       .then((representante) => {
-        if (controller.signal.aborted) return;
-        setFormData({ nombre: representante.nombre ?? '', email: representante.email ?? '' });
+        if (cancelled) return;
+        setFormData({
+          nombre: representante.nombre ?? '',
+          email: representante.email ?? '',
+        });
       })
       .catch((error) => {
-        if (!controller.signal.aborted && !isApiRequestCanceled(error)) {
-          notifyApiError(error, 'No se pudo cargar el representante.');
-        }
+        if (cancelled) return;
+        navigate('/representantes', {
+          replace: true,
+          state: createRouteNotificationState(
+            getApiErrorMessage(error, 'Representante no encontrado.'),
+            getApiErrorTitle(error),
+          ),
+        });
       })
       .finally(() => {
-        if (!controller.signal.aborted) setCargando(false);
+        if (!cancelled) setCargando(false);
       });
 
-    return () => controller.abort();
-  }, [idRepresentante, notifyApiError]);
+    return () => {
+      cancelled = true;
+    };
+  }, [idRepresentante, navigate]);
 
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
     const { name, value } = event.target;
-    setFormData((prev) => (prev ? { ...prev, [name]: value } : prev));
+    setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!formData || guardando) return;
+    if (cargando || guardando) return;
 
     setGuardando(true);
     try {
@@ -52,80 +82,61 @@ function FormularioEditarRepresentante({ idRepresentante }: { idRepresentante: n
         nombre: formData.nombre.trim(),
         email: formData.email.trim(),
       });
+
       navigate('/representantes', {
         state: createRouteNotificationState('Representante actualizado correctamente.', 'Éxito'),
       });
-    } catch (requestError) {
-      notifyApiError(requestError, 'No se pudo actualizar el representante.');
+    } catch (error) {
+      notifyApiError(error, 'No se pudo actualizar el representante.');
       setGuardando(false);
     }
   };
-
-  if (cargando) {
-    return <p role="status">Cargando representante...</p>;
-  }
-
-  if (!formData) {
-    return <Link to="/representantes">Volver al listado de representantes</Link>;
-  }
 
   return (
     <>
       <PageHeaderCard>
         <FormActionBar
           backTo="/representantes"
-          formId="formRepresentante"
-          saveAriaLabel="Guardar cambios del representante"
+          formId="formEditRepresentante"
           saving={guardando}
         />
       </PageHeaderCard>
 
-      <SectionCard title="Formulario Representante" headerVariant="divider" bodyClassName="p-4">
-        <form id="formRepresentante" onSubmit={handleSubmit} noValidate>
-          <div className="row g-3">
-            <FormField
-              id="idRepresentante"
-              name="idRepresentante"
-              label="ID"
-              value={String(idRepresentante)}
-              onChange={() => undefined}
-              readOnly
-            />
-            <FormField
-              id="nombre"
-              name="nombre"
-              label="Nombre"
-              required
-              maxLength={150}
-              value={formData.nombre}
-              onChange={handleChange}
-              disabled={guardando}
-            />
-            <FormField
-              id="email"
-              name="email"
-              label="Correo electrónico"
-              type="email"
-              required
-              maxLength={150}
-              value={formData.email}
-              onChange={handleChange}
-              disabled={guardando}
-            />
+      <SectionCard title="Editar Representante" headerVariant="divider" bodyClassName="p-4">
+        {cargando ? (
+          <div className="text-center py-4 text-muted">
+            <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true" />
+            Cargando datos del representante...
           </div>
-        </form>
+        ) : (
+          <form id="formEditRepresentante" onSubmit={handleSubmit} noValidate>
+            <div className="row g-3">
+              <FormField
+                id="nombre"
+                name="nombre"
+                label="Nombre"
+                required
+                maxLength={150}
+                value={formData.nombre}
+                onChange={handleChange}
+                disabled={guardando}
+              />
+
+              <FormField
+                id="email"
+                name="email"
+                label="Correo electrónico"
+                type="email"
+                required
+                maxLength={150}
+                value={formData.email}
+                onChange={handleChange}
+                disabled={guardando}
+              />
+            </div>
+          </form>
+        )}
       </SectionCard>
     </>
   );
-}
-
-export default function RepresentantesEdit() {
-  const { id } = useParams();
-  const idRepresentante = Number(id);
-
-  if (!Number.isSafeInteger(idRepresentante) || idRepresentante <= 0) {
-    return <div className="alert alert-warning">El representante indicado no es válido.</div>;
-  }
-
-  return <FormularioEditarRepresentante key={idRepresentante} idRepresentante={idRepresentante} />;
 }

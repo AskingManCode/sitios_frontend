@@ -18,6 +18,7 @@ import SolicitudesCreate from './pages/Solicitudes/Create';
 import SolicitudesEdit from './pages/Solicitudes/Edit';
 import DesglosesIndex from './pages/Solicitudes/Desgloses/Index';
 import DesglosesCreate from './pages/Solicitudes/Desgloses/Create';
+import DesglosesEdit from './pages/Solicitudes/Desgloses/Edit';
 
 export default function App() {
   return (
@@ -47,7 +48,10 @@ export default function App() {
                   path="/solicitudes/:idSolicitud/desgloses/crear"
                   element={<DesglosesCreate />}
                 />
-                <Route path="/solicitudes/:idSolicitud/desgloses/editar/:idDesglose" element={null} />
+                <Route
+                  path="/solicitudes/:idSolicitud/desgloses/editar/:idDesglose"
+                  element={<DesglosesEdit />}
+                />
                 <Route path="/solicitudes/:idSolicitud/participaciones" element={null} />
                 <Route path="/solicitudes/:idSolicitud/participaciones/:idPropuesta" element={null} />
 

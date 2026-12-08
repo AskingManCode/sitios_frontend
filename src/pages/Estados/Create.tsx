@@ -63,7 +63,7 @@ export default function EstadosCreate() {
             <FormField
               id="codigoEstado"
               name="codigoEstado"
-              label="Código"
+              label="Identificador"
               required
               maxLength={20}
               value={formData.codigoEstado}

@@ -29,7 +29,7 @@ export default function EstadosEdit() {
     if (!codigoEstado) {
       navigate('/estados', {
         replace: true,
-        state: createRouteNotificationState('Código de estado inválido.', 'Advertencia'),
+        state: createRouteNotificationState('Identificador de estado inválido.', 'Advertencia'),
       });
       return;
     }
@@ -109,7 +109,7 @@ export default function EstadosEdit() {
               <FormField
                 id="codigoEstado"
                 name="codigoEstado"
-                label="Código"
+                label="Identificador"
                 value={formData.codigoEstado}
                 onChange={handleChange}
                 readOnly

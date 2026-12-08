@@ -90,6 +90,8 @@ export interface TareaReporteSolicitud {
   usuario?: string | { nombreCompleto?: string } | null;
   nombreUsuario?: string | null;
   descripcion: string;
+  solicitud?: string | null;
+  tituloSolicitud?: string | null;
   horasInvertidas: number;
 }
 

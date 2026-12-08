@@ -52,7 +52,7 @@ export default function EstadosIndex() {
   const columnas: DataTableColumn<EstadoSolicitudApi>[] = [
     {
       key: 'codigoEstado',
-      header: 'Código',
+      header: 'Identificador',
       headerClassName: 'text-center',
       cellClassName: 'text-center',
       render: (estado) => estado.codigoEstado,

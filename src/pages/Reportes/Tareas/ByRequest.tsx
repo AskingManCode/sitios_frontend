@@ -14,7 +14,7 @@ import {
   type ReporteTareasSolicitud,
   type TareaReporteSolicitud,
 } from '../../../services/reportesService';
-import { listarSolicitudes } from '../../../services/solicitudesService';
+import { listarSolicitudes, type SolicitudListado } from '../../../services/solicitudesService';
 
 const meses = [
   'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
@@ -37,8 +37,9 @@ const formatoHoras = new Intl.NumberFormat('es-CR', {
 });
 
 export default function ReporteTareasSolicitudIndex() {
-  const { notifyApiError } = useNotification();
-  const [solicitudes, setSolicitudes] = useState<SelectOption[]>([]);
+  const { showMessage, notifyApiError } = useNotification();
+  const [catalogoSolicitudes, setCatalogoSolicitudes] = useState<SolicitudListado[]>([]);
+  const [solicitudReporte, setSolicitudReporte] = useState<SolicitudListado | null>(null);
   const [idSolicitud, setIdSolicitud] = useState('');
   const [mes, setMes] = useState('');
   const [anio, setAnio] = useState(String(new Date().getFullYear()));
@@ -52,12 +53,7 @@ export default function ReporteTareasSolicitudIndex() {
     listarSolicitudes({ pagina: 1, limite: 100 }, controller.signal)
       .then((respuesta) => {
         if (controller.signal.aborted) return;
-        setSolicitudes(
-          (respuesta.items ?? []).map((solicitud) => ({
-            value: String(solicitud.idSolicitud),
-            label: `${solicitud.consecutivoOficio} - ${solicitud.titulo}`,
-          })),
-        );
+        setCatalogoSolicitudes(respuesta.items ?? []);
       })
       .catch((error) => {
         if (!controller.signal.aborted) {
@@ -72,11 +68,19 @@ export default function ReporteTareasSolicitudIndex() {
     event.preventDefault();
     if (generando) return;
 
+    if (!idSolicitud || !mes || !anio.trim()) {
+      showMessage('Complete todos los campos obligatorios marcados con *.', 'Validación');
+      return;
+    }
+
     setGenerando(true);
     setReporte(null);
 
-    const etiquetaSolicitud =
-      solicitudes.find((opcion) => opcion.value === idSolicitud)?.label ?? 'Solicitud';
+    const solicitudSeleccionada =
+      catalogoSolicitudes.find((solicitud) => String(solicitud.idSolicitud) === idSolicitud) ?? null;
+    const etiquetaSolicitud = solicitudSeleccionada
+      ? `${solicitudSeleccionada.consecutivoOficio} - ${solicitudSeleccionada.titulo}`
+      : 'Solicitud';
     const etiquetaMes = meses.find((opcion) => opcion.value === mes)?.label ?? mes;
 
     try {
@@ -87,6 +91,7 @@ export default function ReporteTareasSolicitudIndex() {
           anio: Number(anio),
         }),
       );
+      setSolicitudReporte(solicitudSeleccionada);
       setTituloReporte(`${etiquetaSolicitud} · ${etiquetaMes} de ${anio}`);
     } catch (error) {
       notifyApiError(error, 'No se pudo generar el reporte de tareas por solicitud.');
@@ -95,20 +100,37 @@ export default function ReporteTareasSolicitudIndex() {
     }
   }
 
+  const solicitudes: SelectOption[] = catalogoSolicitudes.map((solicitud) => ({
+    value: String(solicitud.idSolicitud),
+    label: `${solicitud.consecutivoOficio} - ${solicitud.titulo}`,
+  }));
+
   const columnas: DataTableColumn<TareaReporteSolicitud>[] = [
+    { key: 'usuario', header: 'Usuario', render: nombreUsuario },
     {
       key: 'fecha',
       header: 'Fecha',
       render: (tarea) => tarea.fecha.slice(0, 10).split('-').reverse().join('/'),
     },
     { key: 'descripcion', header: 'Descripción', render: (tarea) => tarea.descripcion },
-    { key: 'usuario', header: 'Usuario', render: nombreUsuario },
     {
       key: 'horas',
       header: 'Horas invertidas',
-      headerClassName: 'text-end',
-      cellClassName: 'text-end',
       render: (tarea) => formatoHoras.format(tarea.horasInvertidas),
+    },
+    {
+      key: 'oficio',
+      header: 'Consecutivo del oficio',
+      render: (tarea) =>
+        tarea.solicitud ??
+        reporte?.solicitud?.consecutivoOficio ??
+        solicitudReporte?.consecutivoOficio,
+    },
+    {
+      key: 'titulo',
+      header: 'Título de la solicitud',
+      render: (tarea) =>
+        tarea.tituloSolicitud ?? reporte?.solicitud?.titulo ?? solicitudReporte?.titulo,
     },
   ];
 
@@ -119,7 +141,7 @@ export default function ReporteTareasSolicitudIndex() {
     <>
       <PageHeaderCard title="Reporte de tareas por solicitud" />
 
-      <SectionCard title="Filtros del reporte" className="mb-4">
+      <SectionCard title="Filtros del reporte" headerVariant="divider" className="mb-4">
         <form onSubmit={generarReporte} noValidate>
           <div className="row g-3">
             <FormSelectField
@@ -161,7 +183,7 @@ export default function ReporteTareasSolicitudIndex() {
 
           <button
             type="submit"
-            className="btn btn-primary mt-3"
+            className="btn btn-sm btn-nuevo mt-3"
             disabled={generando || solicitudes.length === 0}
           >
             {generando ? 'Generando...' : 'Generar reporte'}
@@ -170,10 +192,7 @@ export default function ReporteTareasSolicitudIndex() {
       </SectionCard>
 
       {reporte && (
-        <SectionCard
-          title={tituloReporte}
-          bodyClassName="p-0"
-        >
+        <SectionCard title={tituloReporte} bodyClassName="p-0">
           <DataTable
             columns={columnas}
             data={tareas}

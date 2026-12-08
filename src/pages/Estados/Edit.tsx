@@ -13,7 +13,7 @@ import { getApiErrorMessage, getApiErrorTitle } from '../../utils/apiError';
 export default function EstadosEdit() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { notifyApiError } = useNotification();
+  const { showMessage, notifyApiError } = useNotification();
 
   const codigoEstado = id?.trim() ?? '';
 
@@ -29,7 +29,7 @@ export default function EstadosEdit() {
     if (!codigoEstado) {
       navigate('/estados', {
         replace: true,
-        state: createRouteNotificationState('Código de estado inválido.', 'Advertencia'),
+        state: createRouteNotificationState('Identificador de estado inválido.', 'Advertencia'),
       });
       return;
     }
@@ -73,6 +73,11 @@ export default function EstadosEdit() {
     event.preventDefault();
     if (cargando || guardando) return;
 
+    if (!formData.nombre.trim()) {
+      showMessage('Complete todos los campos obligatorios marcados con *.', 'Validación');
+      return;
+    }
+
     setGuardando(true);
     try {
       await actualizarEstadoSolicitud(codigoEstado, { nombre: formData.nombre.trim() });
@@ -104,7 +109,7 @@ export default function EstadosEdit() {
               <FormField
                 id="codigoEstado"
                 name="codigoEstado"
-                label="Código"
+                label="Identificador"
                 value={formData.codigoEstado}
                 onChange={handleChange}
                 readOnly

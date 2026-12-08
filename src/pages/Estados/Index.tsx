@@ -52,7 +52,7 @@ export default function EstadosIndex() {
   const columnas: DataTableColumn<EstadoSolicitudApi>[] = [
     {
       key: 'codigoEstado',
-      header: 'Código',
+      header: 'Identificador',
       headerClassName: 'text-center',
       cellClassName: 'text-center',
       render: (estado) => estado.codigoEstado,
@@ -60,6 +60,8 @@ export default function EstadosIndex() {
     {
       key: 'nombre',
       header: 'Nombre',
+      headerClassName: 'text-center',
+      cellClassName: 'text-center',
       render: (estado) => estado.nombre,
     },
     {
@@ -94,7 +96,7 @@ export default function EstadosIndex() {
         createLabel="Nuevo Estado"
       />
 
-      <SectionCard title="Información" bodyClassName="p-0">
+      <SectionCard title="Información" headerVariant="card-header" bodyClassName="p-0">
         <DataTable
           columns={columnas}
           data={listado.items}
@@ -113,7 +115,7 @@ export default function EstadosIndex() {
       />
 
       <ConfirmDeleteModal
-        show={estadoAEliminar !== null}
+        show={Boolean(estadoAEliminar)}
         message="¿Está seguro que desea eliminar el estado?"
         itemLabel={estadoAEliminar?.nombre}
         loading={eliminando}

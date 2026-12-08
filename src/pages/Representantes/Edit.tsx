@@ -13,7 +13,7 @@ import { getApiErrorMessage, getApiErrorTitle } from '../../utils/apiError';
 export default function RepresentantesEdit() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { notifyApiError } = useNotification();
+  const { showMessage, notifyApiError } = useNotification();
 
   const idRepresentante = Number(id);
 
@@ -75,6 +75,11 @@ export default function RepresentantesEdit() {
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (cargando || guardando) return;
+
+    if (!formData.nombre.trim() || !formData.email.trim()) {
+      showMessage('Complete todos los campos obligatorios marcados con *.', 'Validación');
+      return;
+    }
 
     setGuardando(true);
     try {

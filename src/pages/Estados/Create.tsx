@@ -9,7 +9,7 @@ import {
 } from '../../services/estadosSolicitudService';
 
 export default function EstadosCreate() {
-  const { notifyApiError } = useNotification();
+  const { showMessage, notifyApiError } = useNotification();
   const navigate = useNavigate();
   const [guardando, setGuardando] = useState(false);
   const [formData, setFormData] = useState<EstadoSolicitudApi>({ codigoEstado: '', nombre: '' });
@@ -28,6 +28,11 @@ export default function EstadosCreate() {
 
     const codigoEstado = formData.codigoEstado.trim();
     const nombre = formData.nombre.trim();
+
+    if (!codigoEstado || !nombre) {
+      showMessage('Complete todos los campos obligatorios marcados con *.', 'Validación');
+      return;
+    }
 
     setGuardando(true);
     try {
@@ -58,7 +63,7 @@ export default function EstadosCreate() {
             <FormField
               id="codigoEstado"
               name="codigoEstado"
-              label="Código"
+              label="Identificador"
               required
               maxLength={20}
               value={formData.codigoEstado}

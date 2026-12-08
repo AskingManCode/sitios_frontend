@@ -113,8 +113,7 @@ export default function ReporteTareasSolicitudIndex() {
   ];
 
   const tareas = reporte?.tareas ?? [];
-  const totalHoras =
-    reporte?.totalHoras ?? tareas.reduce((suma, tarea) => suma + Number(tarea.horasInvertidas || 0), 0);
+  const totalHoras = reporte?.totalHoras ?? 0;
 
   return (
     <>

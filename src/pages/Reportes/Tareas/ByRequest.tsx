@@ -111,8 +111,6 @@ export default function ReporteTareasSolicitudIndex() {
     {
       key: 'horas',
       header: 'Horas invertidas',
-      headerClassName: 'text-end',
-      cellClassName: 'text-end',
       render: (tarea) => formatoHoras.format(tarea.horasInvertidas),
     },
   ];
@@ -124,7 +122,7 @@ export default function ReporteTareasSolicitudIndex() {
     <>
       <PageHeaderCard title="Reporte de tareas por solicitud" />
 
-      <SectionCard title="Filtros del reporte" className="mb-4">
+      <SectionCard title="Filtros del reporte" headerVariant="divider" className="mb-4">
         <form onSubmit={generarReporte} noValidate>
           <div className="row g-3">
             <FormSelectField
@@ -166,7 +164,7 @@ export default function ReporteTareasSolicitudIndex() {
 
           <button
             type="submit"
-            className="btn btn-primary mt-3"
+            className="btn btn-sm btn-nuevo mt-3"
             disabled={generando || solicitudes.length === 0}
           >
             {generando ? 'Generando...' : 'Generar reporte'}
@@ -175,10 +173,7 @@ export default function ReporteTareasSolicitudIndex() {
       </SectionCard>
 
       {reporte && (
-        <SectionCard
-          title={tituloReporte}
-          bodyClassName="p-0"
-        >
+        <SectionCard title={tituloReporte} bodyClassName="p-0">
           <DataTable
             columns={columnas}
             data={tareas}

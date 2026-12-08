@@ -62,13 +62,15 @@ export default function RepresentantesIndex() {
     {
       key: 'nombre',
       header: 'Nombre',
+      headerClassName: 'text-center',
+      cellClassName: 'text-center',
       render: (representante) => representante.nombre,
     },
     {
       key: 'email',
       header: 'Correo electrónico',
-      headerClassName: 'd-none d-md-table-cell',
-      cellClassName: 'd-none d-md-table-cell',
+      headerClassName: 'd-none d-md-table-cell text-center',
+      cellClassName: 'd-none d-md-table-cell text-center',
       render: (representante) => representante.email,
     },
     {
@@ -103,7 +105,7 @@ export default function RepresentantesIndex() {
         createLabel="Nuevo Representante"
       />
 
-      <SectionCard title="Información" bodyClassName="p-0">
+      <SectionCard title="Información" headerVariant="card-header" bodyClassName="p-0">
         <DataTable
           columns={columnas}
           data={listado.items}
@@ -122,7 +124,7 @@ export default function RepresentantesIndex() {
       />
 
       <ConfirmDeleteModal
-        show={representanteAEliminar !== null}
+        show={Boolean(representanteAEliminar)}
         message="¿Está seguro que desea eliminar al representante?"
         itemLabel={representanteAEliminar?.nombre}
         loading={eliminando}

@@ -9,7 +9,7 @@ import {
   type RepresentantePayload,
 } from '../../services/representantesService';
 import { isApiRequestCanceled } from '../../utils/apiError';
-import { validarRepresentante } from './validacion';
+import { validarRepresentante } from '../../utils/validarRepresentante';
 
 function FormularioEditarRepresentante({ idRepresentante }: { idRepresentante: number }) {
   const { showMessage, notifyApiError } = useNotification();

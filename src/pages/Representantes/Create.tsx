@@ -7,7 +7,7 @@ import {
   crearRepresentante,
   type RepresentantePayload,
 } from '../../services/representantesService';
-import { validarRepresentante } from './validacion';
+import { validarRepresentante } from '../../utils/validarRepresentante';
 
 export default function RepresentantesCreate() {
   const { showMessage, notifyApiError } = useNotification();

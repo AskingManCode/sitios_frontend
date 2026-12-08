@@ -1,4 +1,4 @@
-import type { RepresentantePayload } from '../../services/representantesService';
+import type { RepresentantePayload } from '../services/representantesService';
 
 const FORMATO_CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 

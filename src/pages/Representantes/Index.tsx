@@ -119,6 +119,8 @@ export default function RepresentantesIndex() {
       <PaginationBar
         currentPage={listado.currentPage}
         totalPages={listado.totalPages}
+        totalItems={listado.totalItems}
+        pageSize={REGISTROS_POR_PAGINA}
         onPageChange={listado.setCurrentPage}
         ariaLabel="Paginación de representantes"
       />

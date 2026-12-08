@@ -12,6 +12,7 @@ interface DataTableProps<T> {
   columns: DataTableColumn<T>[];
   data: T[];
   rowKey: (row: T) => Key;
+  rowClassName?: (row: T) => string | undefined;
   fixedRows?: number;
   loading?: boolean;
   emptyMessage?: string;
@@ -30,6 +31,7 @@ export function DataTable<T>({
   columns,
   data,
   rowKey,
+  rowClassName,
   fixedRows = 10,
   loading = false,
   emptyMessage = 'No hay registros.',
@@ -86,7 +88,7 @@ export function DataTable<T>({
           ) : (
             <>
               {data.map((row) => (
-                <tr key={rowKey(row)}>
+                <tr key={rowKey(row)} className={rowClassName?.(row)}>
                   {columns.map((col) => (
                     <td key={col.key} className={col.cellClassName}>
                       {col.render(row)}

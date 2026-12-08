@@ -14,6 +14,11 @@ import TareasEdit from './pages/Solicitudes/Tareas/Edit';
 import ReporteTareasUsuarioIndex from './pages/Reportes/Tareas/Index';
 import ReporteMontosMensualesIndex from './pages/Reportes/Solicitudes/Index';
 import SolicitudesIndex from './pages/Solicitudes/Index';
+import SolicitudesCreate from './pages/Solicitudes/Create';
+import SolicitudesEdit from './pages/Solicitudes/Edit';
+import DesglosesIndex from './pages/Solicitudes/Desgloses/Index';
+import DesglosesCreate from './pages/Solicitudes/Desgloses/Create';
+import DesglosesEdit from './pages/Solicitudes/Desgloses/Edit';
 import ReporteTareasSolicitudIndex from './pages/Reportes/Tareas/ByRequest';
 import RepresentantesIndex from './pages/Representantes/Index';
 import RepresentantesCreate from './pages/Representantes/Create';
@@ -43,11 +48,17 @@ export default function App() {
 
                 {/* Solicitudes */}
                 <Route path="/solicitudes" element={<SolicitudesIndex />} />
-                <Route path="/solicitudes/crear" element={null} />
-                <Route path="/solicitudes/editar/:id" element={null} />
-                <Route path="/solicitudes/:idSolicitud/desgloses" element={null} />
-                <Route path="/solicitudes/:idSolicitud/desgloses/crear" element={null} />
-                <Route path="/solicitudes/:idSolicitud/desgloses/editar/:idDesglose" element={null} />
+                <Route path="/solicitudes/crear" element={<SolicitudesCreate />} />
+                <Route path="/solicitudes/editar/:id" element={<SolicitudesEdit />} />
+                <Route path="/solicitudes/:idSolicitud/desgloses" element={<DesglosesIndex />} />
+                <Route
+                  path="/solicitudes/:idSolicitud/desgloses/crear"
+                  element={<DesglosesCreate />}
+                />
+                <Route
+                  path="/solicitudes/:idSolicitud/desgloses/editar/:idDesglose"
+                  element={<DesglosesEdit />}
+                />
                 <Route path="/solicitudes/:idSolicitud/participaciones" element={null} />
                 <Route path="/solicitudes/:idSolicitud/participaciones/:idPropuesta" element={null} />
 

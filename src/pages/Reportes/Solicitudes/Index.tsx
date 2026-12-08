@@ -97,7 +97,7 @@ export default function ReporteMontosMensualesIndex() {
     <>
       <PageHeaderCard title="Reporte mensual de montos" />
 
-      <SectionCard title="Filtros del reporte" className="mb-4">
+      <SectionCard title="Filtros del reporte" headerVariant="divider" className="mb-4">
         <form onSubmit={generarReporte} noValidate>
           <div className="row g-3">
             <FormSelectField
@@ -124,7 +124,7 @@ export default function ReporteMontosMensualesIndex() {
             />
           </div>
 
-          <button type="submit" className="btn btn-primary mt-3" disabled={generando}>
+          <button type="submit" className="btn btn-sm btn-nuevo mt-3" disabled={generando}>
             {generando ? 'Generando...' : 'Generar reporte'}
           </button>
         </form>

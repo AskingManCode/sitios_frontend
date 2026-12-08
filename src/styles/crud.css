@@ -20,18 +20,21 @@
   letter-spacing: 0.5px;
 }
 
-/* Botón Nuevo */
+/* Botón principal para crear registros y generar reportes */
 .btn-nuevo {
-  background-color: var(--publica-primary);
-  border-color: var(--publica-primary);
-  color: white;
-}
-
-.btn-nuevo:hover,
-.btn-nuevo:focus {
-  background-color: var(--publica-primary-hover);
-  border-color: var(--publica-primary-hover);
-  color: white;
+  --bs-btn-color: white;
+  --bs-btn-bg: var(--publica-primary);
+  --bs-btn-border-color: var(--publica-primary);
+  --bs-btn-hover-color: white;
+  --bs-btn-hover-bg: var(--publica-primary-hover);
+  --bs-btn-hover-border-color: var(--publica-primary-hover);
+  --bs-btn-focus-shadow-rgb: 78, 115, 223;
+  --bs-btn-active-color: white;
+  --bs-btn-active-bg: var(--publica-primary-hover);
+  --bs-btn-active-border-color: var(--publica-primary-hover);
+  --bs-btn-disabled-color: white;
+  --bs-btn-disabled-bg: var(--publica-primary);
+  --bs-btn-disabled-border-color: var(--publica-primary);
 }
 
 /* Botones de acción circulares */

@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import {
   FormActionBar,
   FormField,
@@ -30,12 +30,15 @@ export default function TareasCreate() {
   const [guardando, setGuardando] = useState(false);
 
   const solicitud = Number(idSolicitud);
+  const solicitudValida = Number.isSafeInteger(solicitud) && solicitud > 0;
   const rutaListado = `/solicitudes/${solicitud}/tareas`;
 
   // Selecciona el usuario de la sesión hasta que se elija otro.
   const idUsuario = usuarioElegido || String(usuario?.idUsuario ?? '');
 
   useEffect(() => {
+    if (!solicitudValida) return;
+
     const controller = new AbortController();
 
     listarUsuariosParaTareas(controller.signal)
@@ -56,10 +59,16 @@ export default function TareasCreate() {
       });
 
     return () => controller.abort();
-  }, [notifyApiError]);
+  }, [notifyApiError, solicitudValida]);
 
-  if (!Number.isSafeInteger(solicitud) || solicitud <= 0) {
-    return <div className="alert alert-warning">La solicitud indicada no es válida.</div>;
+  if (!solicitudValida) {
+    return (
+      <Navigate
+        to="/solicitudes"
+        replace
+        state={createRouteNotificationState('La solicitud indicada no es válida.', 'Advertencia')}
+      />
+    );
   }
 
   async function guardar(event: FormEvent<HTMLFormElement>) {
@@ -102,7 +111,7 @@ export default function TareasCreate() {
 
   return (
     <>
-      <PageHeaderCard title="Nueva tarea">
+      <PageHeaderCard>
         <FormActionBar
           backTo={rutaListado}
           formId="formTarea"
@@ -111,7 +120,7 @@ export default function TareasCreate() {
         />
       </PageHeaderCard>
 
-      <SectionCard title="Datos de la tarea" headerVariant="divider">
+      <SectionCard title="Nueva tarea" headerVariant="divider">
         <form id="formTarea" onSubmit={guardar} noValidate>
           <div className="row g-3">
             <FormField

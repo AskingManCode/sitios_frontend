@@ -7,6 +7,7 @@ import {
   type DataTableColumn,
 } from '../../components/common';
 import { usePaginatedList } from '../../hooks/usePaginatedList';
+import { useRouteNotification } from '../../hooks/useRouteNotification';
 import {
   listarSolicitudes,
   type SolicitudListado,
@@ -26,11 +27,13 @@ const columnas: DataTableColumn<SolicitudListado>[] = [
   {
     key: 'acciones',
     header: 'Acciones',
+    headerClassName: 'text-center',
+    cellClassName: 'text-center',
     // Abre el mantenimiento de tareas de la solicitud de esta fila.
     render: (solicitud) => (
       <Link
         to={`/solicitudes/${solicitud.idSolicitud}/tareas`}
-        className="btn btn-sm btn-outline-primary"
+        className="btn btn-sm btn-nuevo"
         aria-label={`Tareas de ${solicitud.consecutivoOficio}`}
       >
         Tareas
@@ -40,6 +43,8 @@ const columnas: DataTableColumn<SolicitudListado>[] = [
 ];
 
 export default function SolicitudesIndex() {
+  useRouteNotification();
+
   const listado = usePaginatedList<SolicitudListado>({
     fetcher: listarSolicitudes,
     pageSize: 5,
@@ -56,6 +61,7 @@ export default function SolicitudesIndex() {
           data={listado.items}
           rowKey={(solicitud) => solicitud.idSolicitud}
           loading={listado.isLoading}
+          loadingMessage="Cargando solicitudes..."
           fixedRows={0}
           emptyMessage="No hay solicitudes registradas."
         />

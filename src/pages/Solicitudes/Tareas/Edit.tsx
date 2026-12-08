@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import {
   FormActionBar,
   FormField,
@@ -15,6 +15,7 @@ import {
   listarUsuariosParaTareas,
   obtenerTareaPorId,
 } from '../../../services/tareasService';
+import { getApiErrorMessage, getApiErrorTitle } from '../../../utils/apiError';
 
 interface DatosTarea {
   descripcion: string;
@@ -36,7 +37,6 @@ function FormularioEditarTarea({
 
   const [formulario, setFormulario] = useState<DatosTarea | null>(null);
   const [usuarios, setUsuarios] = useState<SelectOption[]>([]);
-  const [cargando, setCargando] = useState(true);
   const [guardando, setGuardando] = useState(false);
 
   useEffect(() => {
@@ -51,7 +51,10 @@ function FormularioEditarTarea({
         if (controller.signal.aborted) return;
 
         if (tarea.idSolicitud !== idSolicitud) {
-          showMessage('La tarea no pertenece a esta solicitud.', 'Validación');
+          navigate(rutaListado, {
+            replace: true,
+            state: createRouteNotificationState('La tarea no pertenece a esta solicitud.', 'Validación'),
+          });
           return;
         }
 
@@ -76,15 +79,18 @@ function FormularioEditarTarea({
       })
       .catch((error) => {
         if (!controller.signal.aborted) {
-          notifyApiError(error, 'No se pudo cargar la tarea.');
+          navigate(rutaListado, {
+            replace: true,
+            state: createRouteNotificationState(
+              getApiErrorMessage(error, 'No se pudo cargar la tarea.'),
+              getApiErrorTitle(error),
+            ),
+          });
         }
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setCargando(false);
       });
 
     return () => controller.abort();
-  }, [idSolicitud, idTarea, notifyApiError, showMessage]);
+  }, [idSolicitud, idTarea, navigate, rutaListado]);
 
   function cambiarCampo(campo: keyof DatosTarea, valor: string) {
     setFormulario((actual) => (actual ? { ...actual, [campo]: valor } : actual));
@@ -126,72 +132,72 @@ function FormularioEditarTarea({
     }
   }
 
-  if (cargando) {
-    return <p role="status">Cargando tarea...</p>;
-  }
-
-  if (!formulario) {
-    return <Link to={rutaListado}>Volver al listado de tareas</Link>;
-  }
-
   return (
     <>
-      <PageHeaderCard title="Editar tarea">
+      <PageHeaderCard>
         <FormActionBar
           backTo={rutaListado}
           formId="formEditarTarea"
           saveAriaLabel="Guardar cambios de la tarea"
+          saveDisabled={!formulario}
           saving={guardando}
         />
       </PageHeaderCard>
 
-      <SectionCard title="Datos de la tarea" headerVariant="divider">
-        <form id="formEditarTarea" onSubmit={guardar} noValidate>
-          <div className="row g-3">
-            <FormField
-              id="descripcion"
-              name="descripcion"
-              label="Descripción"
-              value={formulario.descripcion}
-              onChange={(event) => cambiarCampo('descripcion', event.target.value)}
-              colClassName="col-12"
-              required
-              disabled={guardando}
-            />
-
-            <FormField
-              id="fecha"
-              name="fecha"
-              label="Fecha"
-              type="date"
-              value={formulario.fecha}
-              onChange={(event) => cambiarCampo('fecha', event.target.value)}
-              required
-              disabled={guardando}
-            />
-
-            <FormSelectField
-              id="idUsuario"
-              name="idUsuario"
-              label="Usuario"
-              value={formulario.idUsuario}
-              onChange={(event) => cambiarCampo('idUsuario', event.target.value)}
-              options={usuarios}
-              required
-              disabled={guardando}
-            />
-
-            <FormField
-              id="horas"
-              name="horas"
-              label="Horas invertidas"
-              value={formulario.horas}
-              onChange={(event) => cambiarCampo('horas', event.target.value)}
-              required
-              disabled={guardando}
-            />
+      <SectionCard title="Editar tarea" headerVariant="divider">
+        {!formulario ? (
+          <div className="text-center py-4 text-muted" role="status">
+            <span className="spinner-border spinner-border-sm me-2" aria-hidden="true" />
+            Cargando datos de la tarea...
           </div>
-        </form>
+        ) : (
+          <form id="formEditarTarea" onSubmit={guardar} noValidate>
+            <div className="row g-3">
+              <FormField
+                id="descripcion"
+                name="descripcion"
+                label="Descripción"
+                value={formulario.descripcion}
+                onChange={(event) => cambiarCampo('descripcion', event.target.value)}
+                colClassName="col-12"
+                required
+                disabled={guardando}
+              />
+
+              <FormField
+                id="fecha"
+                name="fecha"
+                label="Fecha"
+                type="date"
+                value={formulario.fecha}
+                onChange={(event) => cambiarCampo('fecha', event.target.value)}
+                required
+                disabled={guardando}
+              />
+
+              <FormSelectField
+                id="idUsuario"
+                name="idUsuario"
+                label="Usuario"
+                value={formulario.idUsuario}
+                onChange={(event) => cambiarCampo('idUsuario', event.target.value)}
+                options={usuarios}
+                required
+                disabled={guardando}
+              />
+
+              <FormField
+                id="horas"
+                name="horas"
+                label="Horas invertidas"
+                value={formulario.horas}
+                onChange={(event) => cambiarCampo('horas', event.target.value)}
+                required
+                disabled={guardando}
+              />
+            </div>
+          </form>
+        )}
       </SectionCard>
     </>
   );
@@ -202,13 +208,24 @@ export default function TareasEdit() {
   const idSolicitud = Number(params.idSolicitud);
   const idTarea = Number(params.idTarea);
 
-  if (
-    !Number.isSafeInteger(idSolicitud) ||
-    idSolicitud <= 0 ||
-    !Number.isSafeInteger(idTarea) ||
-    idTarea <= 0
-  ) {
-    return <div className="alert alert-warning">La solicitud o la tarea no es válida.</div>;
+  if (!Number.isSafeInteger(idSolicitud) || idSolicitud <= 0) {
+    return (
+      <Navigate
+        to="/solicitudes"
+        replace
+        state={createRouteNotificationState('La solicitud indicada no es válida.', 'Advertencia')}
+      />
+    );
+  }
+
+  if (!Number.isSafeInteger(idTarea) || idTarea <= 0) {
+    return (
+      <Navigate
+        to={`/solicitudes/${idSolicitud}/tareas`}
+        replace
+        state={createRouteNotificationState('La tarea indicada no es válida.', 'Advertencia')}
+      />
+    );
   }
 
   return (
